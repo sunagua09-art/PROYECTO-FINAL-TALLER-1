@@ -1,0 +1,71 @@
+<header class="topbar legacy-topbar">
+  <button class="menu-toggle" type="button" [attr.aria-label]="language.text('mainMenu')" (click)="menuClick.emit()"><i class="bi bi-list"></i></button>
+  <div class="header-date-message">
+    <span class="literal-date">{{ currentDate() }}</span>
+  </div>
+  <div class="top-actions ms-auto">
+    <div class="role-select legacy-role">
+      <select
+        [attr.aria-label]="language.text('roles')"
+        [ngModel]="selectedRoleId()"
+        (ngModelChange)="roleChange.emit($event)"
+        [disabled]="!auth.isAuthenticated() || rolesLoading() || roles().length === 0">
+        <option [ngValue]="null">{{ rolePlaceholder() }}</option>
+        @for (role of roles(); track role.codr) {
+          <option [ngValue]="role.codr">{{ roleLabel(role) }}</option>
+        }
+      </select>
+    </div>
+    <div class="profile-wrap">
+      <button class="profile-button legacy-profile-button" type="button" [attr.aria-label]="language.text('userOptions')" (click)="profileOpen.set(!profileOpen())">
+        <span class="avatar legacy-avatar"><i class="bi bi-person-fill"></i>@if (auth.user()?.foto; as photo) { <img class="profile-avatar-image" [src]="photoUrl(photo)" alt="" (error)="hideBrokenProfilePhoto($event)"> }</span>
+        @if (auth.isAuthenticated()) { <span class="header-user-name">{{ auth.userName() }}</span> }
+      </button>
+      @if (profileOpen()) {
+        <div class="profile-menu legacy-profile-menu shadow-lg">
+          <div class="legacy-profile-body">
+            <div class="legacy-photo"><span class="profile-photo-preview"><i class="bi bi-person-fill"></i>@if (auth.user()?.foto; as photo) { <img [src]="photoUrl(photo)" alt="" (error)="hideBrokenProfilePhoto($event)"> }</span><button type="button" (click)="openPhotoDialog()">{{ language.text('changePhoto') }}</button></div>
+            <strong>{{ auth.isAuthenticated() ? auth.userName() : language.text('guest') }}</strong>
+          </div>
+          <div class="legacy-profile-actions">
+            @if (auth.isAuthenticated()) {
+              <button class="legacy-connect" type="button" (click)="logout()">{{ language.text('logout') }}</button>
+            } @else {
+              <button class="legacy-connect" type="button" (click)="profileOpen.set(false); loginClick.emit()">{{ language.text('connect') }}</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</header>
+
+@if (photoDialogOpen()) {
+  <div class="profile-photo-backdrop" (click)="closePhotoDialog()">
+    <section class="profile-photo-dialog" role="dialog" aria-modal="true"
+      [attr.aria-label]="language.text('profilePhotoTitle')" (click)="$event.stopPropagation()">
+      <header class="profile-photo-heading">
+        <h2>{{ language.text('profilePhotoTitle') }}</h2>
+        <button type="button" [attr.aria-label]="language.text('close')" (click)="closePhotoDialog()" [disabled]="photoSaving()">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </header>
+      <form class="profile-photo-form" (submit)="saveProfilePhoto($event)">
+        <label for="profile-photo-file">{{ language.text('profilePhotoLabel') }}</label>
+        <input id="profile-photo-file" type="file" accept="image/jpeg,image/png,image/webp"
+          (change)="selectProfilePhoto($event)" [disabled]="photoSaving()">
+        <small>{{ selectedPhoto()?.name || language.text('profilePhotoNone') }}</small>
+        <small>{{ language.text('profilePhotoHint') }}</small>
+        @if (photoError()) { <p class="profile-photo-error" role="alert">{{ photoError() }}</p> }
+        <footer>
+          <button type="button" class="profile-photo-cancel" (click)="closePhotoDialog()" [disabled]="photoSaving()">
+            {{ language.text('cancel') }}
+          </button>
+          <button type="submit" class="profile-photo-save" [disabled]="!selectedPhoto() || photoSaving()">
+            @if (photoSaving()) { {{ language.text('peopleSaving') }} } @else { {{ language.text('peopleSave') }} }
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}

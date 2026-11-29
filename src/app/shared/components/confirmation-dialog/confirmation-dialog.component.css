@@ -1,0 +1,12 @@
+:host{position:fixed;inset:0;z-index:1090;display:grid;place-items:center;padding:18px}
+.confirmation-backdrop{position:absolute;inset:0;display:grid;place-items:center;background:#17233d88}
+.confirmation-dialog{position:relative;width:min(470px,100%);padding:22px;background:#fff;border:1px solid #cbd4d9;border-radius:8px;box-shadow:0 20px 70px #0003}
+.confirmation-dialog h2{margin:0 0 14px;font-size:19px;color:#24303a}
+.confirmation-dialog>p{margin:0;color:#42505b;font-size:14px;line-height:1.5}
+.confirmation-dialog strong{margin-left:4px;color:#24303a}
+.confirmation-dialog footer{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+.confirmation-dialog button{min-height:36px;padding:7px 13px;border:1px solid #08718f;border-radius:5px;font-size:13px}
+.confirmation-dialog button:disabled{cursor:not-allowed;opacity:.55}
+.confirmation-cancel{background:#fff;color:#52616b!important;border-color:#aebbc4!important}
+.confirmation-accept{background:#08718f;color:#fff}
+.confirmation-error{margin-top:12px!important;padding:10px;border:1px solid #e9c4c4;background:#fff4f4;color:#a43b3b!important}

@@ -1,0 +1,130 @@
+<section class="menu-management">
+  <header class="menu-heading">
+    <div>
+      <h1>{{ language.text('menuManagement') }}</h1>
+      <p>{{ language.text('menusDescription') }}</p>
+    </div>
+    <div class="menu-heading-actions">
+      <button class="menu-action-button" type="button" (click)="refresh()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ language.text('menusRefresh') }}
+      </button>
+      <button class="menu-action-button menu-primary" type="button" (click)="openCreate()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ language.text('menusAdd') }}
+      </button>
+    </div>
+  </header>
+
+  <form class="menu-filters" (submit)="search($event)">
+    <label class="menu-name-filter">
+      {{ language.text('menusName') }}
+      <input type="search" [value]="nameInput()" (input)="nameInput.set($any($event.target).value)"
+        [placeholder]="language.text('menusSearchPlaceholder')"
+        [attr.aria-label]="language.text('menusSearchPlaceholder')">
+    </label>
+    <label>
+      {{ language.text('menusStatus') }}
+      <select [value]="statusFilter()" (change)="changeStatusFilter($event)">
+        <option value="">{{ language.text('menusAllStatuses') }}</option>
+        <option value="1">{{ language.text('peopleActiveFilter') }}</option>
+        <option value="0">{{ language.text('peopleInactiveFilter') }}</option>
+      </select>
+    </label>
+    <button class="menu-action-button menu-primary menu-search" type="submit" [disabled]="loading()">
+      <i class="bi bi-search" aria-hidden="true"></i> {{ language.text('menusSearch') }}
+    </button>
+  </form>
+
+  @if (loadError()) { <p class="menu-message menu-error" role="alert">{{ loadError() }}</p> }
+
+  @if (loading()) {
+    <p class="menu-message" role="status">{{ language.text('menusLoading') }}</p>
+  } @else if (result(); as data) {
+    @if (data.content.length === 0) {
+      <p class="menu-message">{{ language.text('menusNoResults') }}</p>
+    } @else {
+      <div class="menu-table-wrap">
+        <table class="menu-table">
+          <thead>
+            <tr>
+              <th>{{ language.text('menusName') }}</th>
+              <th>{{ language.text('menusStatus') }}</th>
+              <th>{{ language.text('menusActions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (menu of data.content; track menu.codm) {
+              <tr>
+                <td>
+                  <strong class="menu-name">{{ menu.nombre }}</strong>
+                  <small class="menu-code">{{ language.text('peopleCode') }}: {{ menu.codm }}</small>
+                </td>
+                <td>
+                  <span class="menu-status" [class.is-active]="menu.estado === 1" [class.is-inactive]="menu.estado !== 1">
+                    {{ language.text(menu.estado === 1 ? 'peopleActive' : 'peopleInactive') }}
+                  </span>
+                </td>
+                <td class="menu-row-actions">
+                  <button class="menu-edit" type="button" (click)="openEdit(menu)">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> {{ language.text('menusEdit') }}
+                  </button>
+                  <button type="button" [class.menu-enable]="menu.estado !== 1" [class.menu-deactivate]="menu.estado === 1"
+                    (click)="requestStatusChange(menu)">
+                    <i class="bi" [class.bi-check-circle]="menu.estado !== 1" [class.bi-slash-circle]="menu.estado === 1" aria-hidden="true"></i>
+                    {{ language.text(menu.estado === 1 ? 'menusDeactivate' : 'menusReactivate') }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="menu-pagination">
+        <span>{{ language.text('peoplePage') }} {{ page() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages }} · {{ data.totalElements }}</span>
+        <div>
+          <button type="button" (click)="previousPage()" [disabled]="data.first || loading()">{{ language.text('peoplePrevious') }}</button>
+          <button type="button" (click)="nextPage()" [disabled]="data.last || loading()">{{ language.text('peopleNext') }}</button>
+        </div>
+      </footer>
+    }
+  }
+
+  @if (formOpen()) {
+    <div class="menu-backdrop">
+      <section class="menu-form-dialog" role="dialog" aria-modal="true" [attr.aria-label]="language.text(editingMenu() ? 'menusEdit' : 'menusAdd')">
+        <header>
+          <h2>{{ language.text(editingMenu() ? 'menusEdit' : 'menusAdd') }}</h2>
+          <button type="button" class="menu-close" [attr.aria-label]="language.text('close')" (click)="closeForm()" [disabled]="confirmationBusy()">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </header>
+        <form (submit)="requestSaveConfirmation($event)">
+          <label class="menu-form-field">
+            {{ language.text('menusName') }}
+            <input type="text" [value]="formName()" (input)="formName.set($any($event.target).value)"
+              maxlength="40" required autofocus [attr.aria-label]="language.text('menusName')">
+          </label>
+          @if (formError()) { <p class="menu-message menu-error" role="alert">{{ formError() }}</p> }
+          <footer>
+            <button class="menu-cancel" type="button" (click)="cancelForm()" [disabled]="confirmationBusy()">{{ language.text('menusCancel') }}</button>
+            <button class="menu-action-button menu-primary" type="submit" [disabled]="confirmationBusy()">{{ language.text('menusSave') }}</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (confirmationOpen()) {
+    <app-confirmation-dialog
+      [title]="language.text('menusConfirmTitle')"
+      [message]="confirmationMessage()"
+      [detail]="confirmationDetail()"
+      [cancelLabel]="language.text('menusCancel')"
+      [acceptLabel]="language.text('menusConfirmAccept')"
+      [busyLabel]="language.text('menusConfirming')"
+      [busy]="confirmationBusy()"
+      [error]="confirmationError()"
+      (accepted)="confirmPendingAction()"
+      (cancelled)="cancelConfirmation()" />
+  }
+</section>

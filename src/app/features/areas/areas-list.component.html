@@ -1,0 +1,130 @@
+<section class="areas-management">
+  <header class="areas-heading">
+    <div>
+      <h1>{{ language.text('areaManagement') }}</h1>
+      <p>{{ language.text('areasDescription') }}</p>
+    </div>
+    <div class="areas-heading-actions">
+      <button class="areas-action-button" type="button" (click)="refresh()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ language.text('areasRefresh') }}
+      </button>
+      <button class="areas-action-button areas-primary" type="button" (click)="openCreate()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ language.text('areasAdd') }}
+      </button>
+    </div>
+  </header>
+
+  <form class="areas-filters" (submit)="search($event)">
+    <label class="areas-name-filter">
+      {{ language.text('areasName') }}
+      <input type="search" [value]="nameInput()" (input)="nameInput.set($any($event.target).value)"
+        [placeholder]="language.text('areasSearchPlaceholder')"
+        [attr.aria-label]="language.text('areasSearchPlaceholder')">
+    </label>
+    <label>
+      {{ language.text('areasStatus') }}
+      <select [value]="statusFilter()" (change)="changeStatusFilter($event)">
+        <option value="">{{ language.text('areasAllStatuses') }}</option>
+        <option value="1">{{ language.text('peopleActiveFilter') }}</option>
+        <option value="0">{{ language.text('peopleInactiveFilter') }}</option>
+      </select>
+    </label>
+    <button class="areas-action-button areas-primary areas-search" type="submit" [disabled]="loading()">
+      <i class="bi bi-search" aria-hidden="true"></i> {{ language.text('areasSearch') }}
+    </button>
+  </form>
+
+  @if (loadError()) { <p class="areas-message areas-error" role="alert">{{ loadError() }}</p> }
+
+  @if (loading()) {
+    <p class="areas-message" role="status">{{ language.text('areasLoading') }}</p>
+  } @else if (result(); as data) {
+    @if (data.content.length === 0) {
+      <p class="areas-message">{{ language.text('areasNoResults') }}</p>
+    } @else {
+      <div class="areas-table-wrap">
+        <table class="areas-table">
+          <thead>
+            <tr>
+              <th>{{ language.text('areasName') }}</th>
+              <th>{{ language.text('areasStatus') }}</th>
+              <th>{{ language.text('areasActions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (area of data.content; track area.coda) {
+              <tr>
+                <td>
+                  <strong class="areas-name">{{ area.nombre }}</strong>
+                  <small class="areas-code">{{ language.text('peopleCode') }}: {{ area.coda }}</small>
+                </td>
+                <td>
+                  <span class="areas-status" [class.is-active]="area.estado === 1" [class.is-inactive]="area.estado !== 1">
+                    {{ language.text(area.estado === 1 ? 'peopleActive' : 'peopleInactive') }}
+                  </span>
+                </td>
+                <td class="areas-row-actions">
+                  <button class="areas-edit" type="button" (click)="openEdit(area)">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> {{ language.text('areasEdit') }}
+                  </button>
+                  <button type="button" [class.areas-enable]="area.estado !== 1" [class.areas-deactivate]="area.estado === 1"
+                    (click)="requestStatusChange(area)">
+                    <i class="bi" [class.bi-person-check]="area.estado !== 1" [class.bi-person-dash]="area.estado === 1" aria-hidden="true"></i>
+                    {{ language.text(area.estado === 1 ? 'areasDeactivate' : 'areasReactivate') }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="areas-pagination">
+        <span>{{ language.text('peoplePage') }} {{ page() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages }} · {{ data.totalElements }}</span>
+        <div>
+          <button type="button" (click)="previousPage()" [disabled]="data.first || loading()">{{ language.text('peoplePrevious') }}</button>
+          <button type="button" (click)="nextPage()" [disabled]="data.last || loading()">{{ language.text('peopleNext') }}</button>
+        </div>
+      </footer>
+    }
+  }
+
+  @if (formOpen()) {
+    <div class="areas-backdrop">
+      <section class="areas-form-dialog" role="dialog" aria-modal="true" [attr.aria-label]="language.text(editingArea() ? 'areasEdit' : 'areasAdd')">
+        <header>
+          <h2>{{ language.text(editingArea() ? 'areasEdit' : 'areasAdd') }}</h2>
+          <button type="button" class="areas-close" [attr.aria-label]="language.text('close')" (click)="closeForm()" [disabled]="confirmationBusy()">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </header>
+        <form (submit)="requestSaveConfirmation($event)">
+          <label class="areas-form-field">
+            {{ language.text('areasName') }}
+            <input type="text" [value]="formName()" (input)="formName.set($any($event.target).value)"
+              maxlength="40" required autofocus [attr.aria-label]="language.text('areasName')">
+          </label>
+          @if (formError()) { <p class="areas-message areas-error" role="alert">{{ formError() }}</p> }
+          <footer>
+            <button class="areas-cancel" type="button" (click)="cancelForm()" [disabled]="confirmationBusy()">{{ language.text('areasCancel') }}</button>
+            <button class="areas-action-button areas-primary" type="submit" [disabled]="confirmationBusy()">{{ language.text('areasSave') }}</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (confirmationOpen()) {
+    <app-confirmation-dialog
+      [title]="language.text('areasConfirmTitle')"
+      [message]="confirmationMessage()"
+      [detail]="confirmationDetail()"
+      [cancelLabel]="language.text('areasCancel')"
+      [acceptLabel]="language.text('areasConfirmAccept')"
+      [busyLabel]="language.text('areasConfirming')"
+      [busy]="confirmationBusy()"
+      [error]="confirmationError()"
+      (accepted)="confirmPendingAction()"
+      (cancelled)="cancelConfirmation()" />
+  }
+</section>

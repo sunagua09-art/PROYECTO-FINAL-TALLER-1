@@ -1,0 +1,63 @@
+<main class="content-area legacy-content">
+  <section class="library-page-panel" aria-live="polite">
+    @switch (view()) {
+      @case ('home') {
+        @if (auth.isAuthenticated()) {
+          <h1>{{ language.text('welcome') }}, {{ auth.userName() }}</h1>
+        }
+      }
+      @case ('search') {
+        <app-catalogo-digital />
+      }
+      @case ('authors') {
+        <app-autores-list />
+      }
+      @case ('areas') {
+        <app-areas-list />
+      }
+      @case ('roles') {
+        <app-roles-list />
+      }
+      @case ('menus') {
+        <app-menus-list />
+      }
+      @case ('asignar-procesos-menu') {
+        <app-asignacion-menu-procesos />
+      }
+      @case ('asignar-menus-rol') {
+        <app-asignacion-menus-roles />
+      }
+      @case ('asignar-roles-usuario') {
+        <app-asignacion-roles-usuarios />
+      }
+      @case ('people') {
+        <app-personas-list />
+      }
+      @case ('editorials') {
+        <app-editoriales-list />
+      }
+      @case ('types') {
+        <app-tipos-list />
+      }
+      @case ('texts') {
+        <app-textos-list />
+      }
+      @case ('ejemplares') {
+        <app-ejemplares-list />
+      }
+      @case ('prestamos') {
+        <app-prestamos-list [autoOpenCreate]="shouldOpenLoanForm()" />
+      }
+      @case ('devoluciones') {
+        <app-devoluciones-list />
+      }
+      @case ('anulacion-devoluciones') {
+        <app-anulacion-devoluciones />
+      }
+      @default {
+        <h1>{{ processTitle() }}</h1>
+        <p>{{ language.text('processPageNotAvailable') }}</p>
+      }
+    }
+  </section>
+</main>

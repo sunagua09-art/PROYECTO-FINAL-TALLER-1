@@ -1,0 +1,23 @@
+<div class="app-shell">
+  <app-sidebar
+    [open]="sidebarOpen()"
+    [authenticated]="auth.isAuthenticated()"
+    [menus]="menuGroups()"
+    [loading]="menusLoading()"
+    [error]="navigationError()"
+    [selectedProcessId]="selectedProcessId()"
+    (processSelected)="selectProcess($event)"
+    (closeMenu)="sidebarOpen.set(false)" />
+  @if (sidebarOpen()) { <button class="sidebar-backdrop" aria-label="Cerrar menú" (click)="sidebarOpen.set(false)"></button> }
+  <div class="main-area">
+    <app-header
+      [roles]="roles()"
+      [selectedRoleId]="selectedRoleId()"
+      [rolesLoading]="rolesLoading()"
+      (roleChange)="selectRole($event)"
+      (menuClick)="sidebarOpen.set(true)"
+      (loginClick)="loginOpen.set(true)" />
+    <app-dashboard [view]="view()" [processTitle]="processTitle()" (viewChange)="navigateView($event)" />
+  </div>
+</div>
+@if (loginOpen()) { <app-login-modal (closed)="loginOpen.set(false)" /> }

@@ -1,0 +1,130 @@
+<section class="types-management">
+  <header class="types-heading">
+    <div>
+      <h1>{{ language.text('typeManagement') }}</h1>
+    </div>
+    <div class="types-heading-actions">
+      <button class="types-action-button types-primary" type="button" (click)="openCreate()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ language.text('typesAdd') }}
+      </button>
+    </div>
+  </header>
+
+  <form class="types-filters" (submit)="search($event)">
+    <label class="types-name-filter">
+      {{ language.text('typesName') }}
+      <input type="search" [value]="nameInput()" (input)="nameInput.set($any($event.target).value)"
+        [placeholder]="language.text('typesSearchPlaceholder')"
+        [attr.aria-label]="language.text('typesSearchPlaceholder')">
+    </label>
+    <label>
+      {{ language.text('typesStatus') }}
+      <select [value]="statusFilter()" (change)="changeStatusFilter($event)">
+        <option value="">{{ language.text('typesAllStatuses') }}</option>
+        <option value="1">{{ language.text('peopleActiveFilter') }}</option>
+        <option value="0">{{ language.text('peopleInactiveFilter') }}</option>
+      </select>
+    </label>
+    <button class="types-action-button types-primary types-search" type="submit" [disabled]="loading()">
+      <i class="bi bi-search" aria-hidden="true"></i> {{ language.text('typesSearch') }}
+    </button>
+  </form>
+
+  @if (loadError()) { <p class="types-message types-error" role="alert">{{ loadError() }}</p> }
+
+  @if (loading()) {
+    <p class="types-message" role="status">{{ language.text('typesLoading') }}</p>
+  } @else if (result(); as data) {
+    @if (data.content.length === 0) {
+      <p class="types-message">{{ language.text('typesNoResults') }}</p>
+    } @else {
+      <div class="types-table-wrap">
+        <table class="types-table">
+          <thead>
+            <tr>
+              <th>{{ language.text('typesName') }}</th>
+              <th>{{ language.text('typesStatus') }}</th>
+              <th>{{ language.text('typesActions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tipo of data.content; track tipo.codtipo) {
+              <tr>
+                <td>
+                  <strong class="types-name">{{ tipo.nombre }}</strong>
+                </td>
+                <td>
+                  <span class="types-status" [class.is-active]="tipo.estado === 1" [class.is-inactive]="tipo.estado !== 1">
+                    {{ language.text(tipo.estado === 1 ? 'peopleActive' : 'peopleInactive') }}
+                  </span>
+                </td>
+                <td class="types-row-actions">
+                  <button class="types-edit" type="button" (click)="openEdit(tipo)">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> {{ language.text('typesEdit') }}
+                  </button>
+                  <button type="button" [class.types-enable]="tipo.estado !== 1" [class.types-deactivate]="tipo.estado === 1"
+                    (click)="requestStatusChange(tipo)">
+                    <i class="bi" [class.bi-check-circle]="tipo.estado !== 1" [class.bi-slash-circle]="tipo.estado === 1" aria-hidden="true"></i>
+                    {{ language.text(tipo.estado === 1 ? 'typesDeactivate' : 'typesReactivate') }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="types-pagination">
+        <span>{{ language.text('peoplePage') }} {{ page() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages }} · {{ data.totalElements }}</span>
+        <div>
+          <button type="button" (click)="previousPage()" [disabled]="data.first || loading()">{{ language.text('peoplePrevious') }}</button>
+          <button type="button" (click)="nextPage()" [disabled]="data.last || loading()">{{ language.text('peopleNext') }}</button>
+        </div>
+      </footer>
+    }
+  }
+
+  @if (formOpen()) {
+    <div class="types-backdrop">
+      <section class="types-form-dialog" role="dialog" aria-modal="true" [attr.aria-label]="language.text(editingType() ? 'typesEdit' : 'typesAdd')">
+        <header>
+          <h2>{{ language.text(editingType() ? 'typesEdit' : 'typesAdd') }}</h2>
+          <button type="button" class="types-close" [attr.aria-label]="language.text('close')" (click)="closeForm()" [disabled]="confirmationBusy()">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </header>
+        <form (submit)="requestSaveConfirmation($event)">
+          <label class="types-form-field">
+            {{ language.text('typesName') }}
+            <input type="text" [value]="formName()" (input)="formName.set($any($event.target).value)"
+              maxlength="40" required autofocus [attr.aria-label]="language.text('typesName')">
+          </label>
+          <label class="types-checkbox-field">
+            <input type="checkbox" [checked]="formNeedsDocument()"
+              (change)="formNeedsDocument.set($any($event.target).checked)">
+            <span>{{ language.text('typesDocument') }}</span>
+          </label>
+          @if (formError()) { <p class="types-message types-error" role="alert">{{ formError() }}</p> }
+          <footer>
+            <button class="types-cancel" type="button" (click)="cancelForm()" [disabled]="confirmationBusy()">{{ language.text('typesCancel') }}</button>
+            <button class="types-action-button types-primary" type="submit" [disabled]="confirmationBusy()">{{ language.text('typesSave') }}</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (confirmationOpen()) {
+    <app-confirmation-dialog
+      [title]="language.text('typesConfirmTitle')"
+      [message]="confirmationMessage()"
+      [detail]="confirmationDetail()"
+      [cancelLabel]="language.text('typesCancel')"
+      [acceptLabel]="language.text('typesConfirmAccept')"
+      [busyLabel]="language.text('typesConfirming')"
+      [busy]="confirmationBusy()"
+      [error]="confirmationError()"
+      (accepted)="confirmPendingAction()"
+      (cancelled)="cancelConfirmation()" />
+  }
+</section>

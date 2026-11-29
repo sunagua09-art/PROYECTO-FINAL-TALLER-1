@@ -1,0 +1,300 @@
+<section class="people-management" aria-live="polite">
+  <header class="people-heading">
+    <div>
+      <h1>{{ language.text('peopleManagement') }}</h1>
+      <p>{{ language.text('peopleSearchHint') }}</p>
+    </div>
+    <div class="people-heading-actions">
+      <button class="people-add" type="button" (click)="openCreate()">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> {{ language.text('peopleAdd') }}
+      </button>
+      <button class="people-refresh" type="button" (click)="load(page())" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ language.text('peopleRefresh') }}
+      </button>
+    </div>
+  </header>
+
+  <form class="people-filters" (submit)="submitSearch($event)">
+    <label class="people-name-filter">
+      <span>{{ language.text('peopleName') }}</span>
+      <input type="search" [value]="nameInput()" (input)="nameInput.set($any($event.target).value)"
+        [placeholder]="language.text('peopleSearchPlaceholder')" [attr.aria-label]="language.text('peopleSearchPlaceholder')">
+    </label>
+    <label>
+      <span>{{ language.text('peopleStatus') }}</span>
+      <select [value]="estado()" (change)="changeEstado($event)">
+        <option value="">{{ language.text('peopleAllFilter') }}</option>
+        <option value="1">{{ language.text('peopleActiveFilter') }}</option>
+        <option value="0">{{ language.text('peopleInactiveFilter') }}</option>
+      </select>
+    </label>
+    <label>
+      <span>{{ language.text('peopleType') }}</span>
+      <select [value]="tipo()" (change)="changeTipo($event)">
+        <option value="">{{ language.text('peopleAllTypes') }}</option>
+        <option value="A">{{ language.text('peopleAdministrative') }}</option>
+        <option value="P">{{ language.text('peoplePublic') }}</option>
+      </select>
+    </label>
+    <button class="people-search" type="submit" [disabled]="loading()">
+      <i class="bi bi-search" aria-hidden="true"></i> {{ language.text('search') }}
+    </button>
+  </form>
+
+  @if (error()) {
+    <p class="people-message people-error" role="alert">{{ error() }}</p>
+  } @else if (loading()) {
+    <p class="people-message" role="status"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> {{ language.text('peopleLoading') }}</p>
+  } @else if (result()?.content?.length === 0) {
+    <p class="people-message">{{ language.text('peopleNoResults') }}</p>
+  } @else if (result(); as pageResult) {
+    <div class="people-table-wrap">
+      <table class="people-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ language.text('peopleName') }}</th>
+            <th scope="col">{{ language.text('peopleGender') }}</th>
+            <th scope="col">{{ language.text('peopleType') }}</th>
+            <th scope="col">{{ language.text('peopleStatus') }}</th>
+            <th scope="col">{{ language.text('peoplePhones') }}</th>
+            <th scope="col">{{ language.text('peopleAccount') }}</th>
+            <th scope="col">{{ language.text('peopleActions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (persona of pageResult.content; track persona.codper) {
+            <tr>
+              <td>
+                <div class="person-cell">
+                  <span class="person-avatar" aria-hidden="true">
+                    <i class="bi bi-person-fill"></i>
+                    @if (persona.foto) { <img [src]="photoUrl(persona.foto)" alt="" (error)="hideBrokenPhoto($event)"> }
+                  </span>
+                  <span class="person-details"><strong>{{ fullName(persona) }}</strong><small>{{ language.text('peopleCode') }}: {{ persona.codper }}</small></span>
+                </div>
+              </td>
+              <td>{{ genderLabel(persona.genero) }}</td>
+              <td>{{ typeLabel(persona.tipoper) }}</td>
+              <td><span class="people-status" [class.is-active]="persona.estado === 1" [class.is-inactive]="persona.estado !== 1">
+                {{ persona.estado === 1 ? language.text('peopleActive') : language.text('peopleInactive') }}
+              </span></td>
+              <td>
+                @if (persona.telefonos.length) { <span class="people-phones">{{ persona.telefonos.join(', ') }}</span> }
+                @else { <span class="people-muted">{{ language.text('peopleNoPhone') }}</span> }
+              </td>
+              <td>
+                @if (persona.login) {
+                  <span class="person-account"><strong>{{ persona.login }}</strong><small [class.account-inactive]="persona.estadoCuenta !== 1">
+                    {{ persona.estadoCuenta === 1 ? language.text('peopleAccountActive') : language.text('peopleAccountInactive') }}
+                  </small></span>
+                } @else { <span class="people-muted">{{ language.text('peopleNoAccount') }}</span> }
+              </td>
+              <td>
+                <div class="people-row-actions">
+                  <button class="people-row-view" type="button" (click)="openDetails(persona)"><i class="bi bi-eye" aria-hidden="true"></i> {{ language.text('peopleView') }}</button>
+                  <button class="people-row-edit" type="button" (click)="openEdit(persona)"><i class="bi bi-pencil" aria-hidden="true"></i> {{ language.text('peopleEdit') }}</button>
+                  @if (persona.login) {
+                    <button class="people-row-account" type="button" (click)="openCredential(persona)">
+                      <i class="bi bi-key" aria-hidden="true"></i> {{ language.text('peopleChangePassword') }}
+                    </button>
+                  } @else {
+                    <button class="people-row-account" type="button" (click)="openCredential(persona)" [disabled]="persona.estado !== 1">
+                      <i class="bi bi-person-lock" aria-hidden="true"></i> {{ language.text('peopleAssignAccess') }}
+                    </button>
+                  }
+                  @if (persona.estado === 1) {
+                    <button class="people-row-status is-deactivate" type="button" (click)="requestStatusChange(persona)">
+                      <i class="bi bi-person-x" aria-hidden="true"></i> {{ language.text('peopleDeactivate') }}
+                    </button>
+                  } @else {
+                    <button class="people-row-status is-reactivate" type="button" (click)="requestStatusChange(persona)">
+                      <i class="bi bi-person-check" aria-hidden="true"></i> {{ language.text('peopleReactivate') }}
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <footer class="people-pagination">
+      <span>{{ language.text('peoplePage') }} {{ pageResult.number + 1 }} {{ language.text('peopleOf') }} {{ pageResult.totalPages }} · {{ pageResult.totalElements }}</span>
+      <div>
+        <button type="button" (click)="previousPage()" [disabled]="pageResult.first || loading()">{{ language.text('peoplePrevious') }}</button>
+        <button type="button" (click)="nextPage()" [disabled]="pageResult.last || loading()">{{ language.text('peopleNext') }}</button>
+      </div>
+    </footer>
+  }
+</section>
+
+@if (formOpen()) {
+  <div class="people-modal-backdrop">
+    <section class="people-form-modal" role="dialog" aria-modal="true" [attr.aria-label]="language.text(editingId() === null ? 'peopleAdd' : 'peopleEdit')">
+      <header class="people-form-heading">
+        <h2>{{ language.text(editingId() === null ? 'peopleAdd' : 'peopleEdit') }}</h2>
+        <button type="button" class="people-form-close" [attr.aria-label]="language.text('close')" (click)="closeForm()" [disabled]="saving()"><i class="bi bi-x-lg"></i></button>
+      </header>
+      @if (formLoading()) {
+        <p class="people-message" role="status">{{ language.text('peopleLoadingDetail') }}</p>
+      } @else {
+        <form class="people-form" (submit)="requestSaveConfirmation($event)">
+          <div class="people-form-grid">
+            <label><span>{{ language.text('peopleFirstName') }}</span>
+              <input required maxlength="120" [ngModel]="form().nombre" (ngModelChange)="updateField('nombre', $event)" [ngModelOptions]="{standalone:true}">
+            </label>
+            <label><span>{{ language.text('peopleLastName') }}</span>
+              <input maxlength="80" [ngModel]="form().ap" (ngModelChange)="updateField('ap', $event)" [ngModelOptions]="{standalone:true}">
+            </label>
+            <label><span>{{ language.text('peopleSecondLastName') }}</span>
+              <input maxlength="80" [ngModel]="form().am" (ngModelChange)="updateField('am', $event)" [ngModelOptions]="{standalone:true}">
+            </label>
+            <label><span>{{ language.text('peopleCi') }}</span>
+              <input inputmode="numeric" pattern="[0-9]*" [ngModel]="form().ci" (ngModelChange)="updateField('ci', $event)" [ngModelOptions]="{standalone:true}">
+            </label>
+            <label><span>{{ language.text('peopleGender') }}</span>
+              <select required [ngModel]="form().genero" (ngModelChange)="updateField('genero', $event)" [ngModelOptions]="{standalone:true}">
+                <option value="" disabled>{{ language.text('peopleChooseGender') }}</option>
+                <option value="F">{{ language.text('genderFemale') }}</option><option value="M">{{ language.text('genderMale') }}</option>
+              </select>
+            </label>
+            <label><span>{{ language.text('peopleType') }}</span>
+              <select required [ngModel]="form().tipoper" (ngModelChange)="updateField('tipoper', $event)" [ngModelOptions]="{standalone:true}">
+                <option value="" disabled>{{ language.text('peopleChooseType') }}</option>
+                <option value="A">{{ language.text('peopleAdministrative') }}</option><option value="P">{{ language.text('peoplePublic') }}</option>
+              </select>
+            </label>
+            <label class="people-photo-field"><span>{{ language.text('peoplePhoto') }}</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" (change)="selectPhoto($event)">
+              <small>{{ photoFile()?.name || (form().foto ? language.text('peoplePhotoCurrent') : language.text('peoplePhotoHint')) }}</small>
+            </label>
+          </div>
+          <fieldset class="people-phone-fields">
+            <legend>{{ language.text('peoplePhones') }}</legend>
+            @for (phone of form().telefonos; track $index; let i = $index) {
+              <div class="people-phone-row">
+                <input type="tel" maxlength="20" [attr.aria-label]="language.text('peoplePhoneLabel') + ' ' + (i + 1)"
+                  [ngModel]="phone" (ngModelChange)="updatePhone(i, $event)" [ngModelOptions]="{standalone:true}">
+                <button type="button" (click)="removePhone(i)" [attr.aria-label]="language.text('peopleRemovePhone')"><i class="bi bi-trash" aria-hidden="true"></i></button>
+              </div>
+            }
+            <button class="people-add-phone" type="button" (click)="addPhone()" [disabled]="form().telefonos.length >= 20">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ language.text('peopleAddPhone') }}
+            </button>
+          </fieldset>
+          @if (formError()) { <p class="people-message people-error" role="alert">{{ formError() }}</p> }
+          <footer class="people-form-actions">
+            <button type="button" class="people-cancel" (click)="closeForm()" [disabled]="saving()">{{ language.text('peopleCancel') }}</button>
+            <button type="submit" class="people-save" [disabled]="saving()">
+              @if (saving()) { {{ language.text('peopleSaving') }} } @else { {{ language.text('peopleSave') }} }
+            </button>
+          </footer>
+        </form>
+      }
+    </section>
+  </div>
+}
+
+@if (detailOpen()) {
+  <div class="people-modal-backdrop">
+    <section class="people-form-modal people-detail-modal" role="dialog" aria-modal="true" [attr.aria-label]="language.text('peopleDetail')">
+      <header class="people-form-heading">
+        <h2>{{ language.text('peopleDetail') }}</h2>
+        <button type="button" class="people-form-close" [attr.aria-label]="language.text('close')" (click)="closeDetails()"><i class="bi bi-x-lg"></i></button>
+      </header>
+      @if (detailLoading()) {
+        <p class="people-message" role="status">{{ language.text('peopleLoadingDetail') }}</p>
+      } @else if (detailError()) {
+        <p class="people-message people-error" role="alert">{{ detailError() }}</p>
+      } @else if (selectedDetail(); as person) {
+        <div class="people-detail-content">
+          @if (person.foto) { <img class="people-detail-photo" [src]="photoUrl(person.foto)" [alt]="language.text('peoplePhoto')" (error)="hideBrokenPhoto($event)"> }
+          @else { <span class="people-detail-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span> }
+          <h3>{{ fullName(person) }}</h3>
+          <dl class="people-detail-grid">
+            <div><dt>{{ language.text('peopleCode') }}</dt><dd>{{ person.codper }}</dd></div>
+            <div><dt>{{ language.text('peopleCi') }}</dt><dd>{{ person.ci ?? language.text('peopleCiNotProvided') }}</dd></div>
+            <div><dt>{{ language.text('peopleGender') }}</dt><dd>{{ genderLabel(person.genero) }}</dd></div>
+            <div><dt>{{ language.text('peopleType') }}</dt><dd>{{ typeLabel(person.tipoper) }}</dd></div>
+            <div><dt>{{ language.text('peopleStatus') }}</dt><dd>{{ person.estado === 1 ? language.text('peopleActive') : language.text('peopleInactive') }}</dd></div>
+            <div><dt>{{ language.text('peoplePhones') }}</dt><dd>{{ person.telefonos.length ? person.telefonos.join(', ') : language.text('peopleNoPhone') }}</dd></div>
+            <div><dt>{{ language.text('peopleLogin') }}</dt><dd>{{ person.login ?? language.text('peopleNoAccount') }}</dd></div>
+            @if (person.login) {
+              <div><dt>{{ language.text('peopleAccountStatus') }}</dt><dd>{{ person.estadoCuenta === 1 ? language.text('peopleAccountActive') : language.text('peopleAccountInactive') }}</dd></div>
+            }
+          </dl>
+        </div>
+      }
+      <footer class="people-form-actions">
+        <button type="button" class="people-cancel" (click)="closeDetails()">{{ language.text('peopleCancel') }}</button>
+        <button type="button" class="people-save" (click)="printDetails()" [disabled]="detailLoading() || !selectedDetail()">
+          <i class="bi bi-printer" aria-hidden="true"></i> {{ language.text('peoplePrint') }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}
+
+@if (credentialOpen()) {
+  <div class="people-modal-backdrop">
+    <section class="people-form-modal people-credential-modal" role="dialog" aria-modal="true" [attr.aria-label]="language.text(credentialMode() === 'create' ? 'peopleAccountCreateTitle' : 'peopleAccountPasswordTitle')">
+      <header class="people-form-heading">
+        <h2>{{ language.text(credentialMode() === 'create' ? 'peopleAccountCreateTitle' : 'peopleAccountPasswordTitle') }}</h2>
+        <button type="button" class="people-form-close" [attr.aria-label]="language.text('close')" (click)="closeCredential()" [disabled]="credentialSaving()"><i class="bi bi-x-lg"></i></button>
+      </header>
+      @if (credentialPerson(); as person) {
+        <form class="people-form" (submit)="requestCredentialConfirmation($event)">
+          <p class="people-credential-person">{{ fullName(person) }}</p>
+          @if (credentialMode() === 'create') {
+            <label class="people-credential-field">
+              <span>{{ language.text('peopleLogin') }}</span>
+              <input required maxlength="50" autocomplete="username" [ngModel]="credentialLogin()" (ngModelChange)="credentialLogin.set($event)" [ngModelOptions]="{standalone:true}">
+            </label>
+          } @else {
+            <label class="people-credential-field">
+              <span>{{ language.text('peopleLogin') }}</span>
+              <input [value]="credentialLogin()" readonly>
+            </label>
+          }
+          <label class="people-credential-field">
+            <span>{{ language.text('peoplePassword') }}</span>
+            <input type="password" required minlength="8" maxlength="72" autocomplete="new-password"
+              [ngModel]="credentialPassword()" (ngModelChange)="credentialPassword.set($event)" [ngModelOptions]="{standalone:true}">
+            <small>{{ language.text('peoplePasswordHint') }}</small>
+          </label>
+          <label class="people-credential-field">
+            <span>{{ language.text('peopleRepeatPassword') }}</span>
+            <input type="password" required minlength="8" maxlength="72" autocomplete="new-password"
+              [ngModel]="credentialPasswordRepeat()" (ngModelChange)="credentialPasswordRepeat.set($event)" [ngModelOptions]="{standalone:true}">
+          </label>
+          @if (credentialError()) { <p class="people-message people-error" role="alert">{{ credentialError() }}</p> }
+          <footer class="people-form-actions">
+            <button type="button" class="people-cancel" (click)="closeCredential()" [disabled]="credentialSaving()">{{ language.text('peopleCancel') }}</button>
+            <button type="submit" class="people-save" [disabled]="credentialSaving()">
+              @if (credentialSaving()) { {{ language.text('peopleConfirming') }} } @else { {{ language.text('peopleSave') }} }
+            </button>
+          </footer>
+        </form>
+      }
+    </section>
+  </div>
+}
+
+@if (confirmationOpen()) {
+  <div class="people-confirm-backdrop">
+    <section class="people-confirm-dialog" role="alertdialog" aria-modal="true" [attr.aria-label]="language.text('peopleConfirmTitle')">
+      <h2>{{ language.text('peopleConfirmTitle') }}</h2>
+      <p>
+        {{ language.text(confirmationMessageKey()) }}
+        @if (confirmationTarget(); as target) { <strong>{{ fullName(target) }}</strong><span>?</span> }
+      </p>
+      @if (confirmationError()) { <p class="people-message people-error" role="alert">{{ confirmationError() }}</p> }
+      <footer>
+        <button type="button" class="people-cancel" (click)="cancelConfirmation()" [disabled]="confirmationBusy()">{{ language.text('peopleCancel') }}</button>
+        <button type="button" class="people-save" (click)="confirmPendingAction()" [disabled]="confirmationBusy()">
+          @if (confirmationBusy()) { {{ language.text('peopleConfirming') }} } @else { {{ language.text(confirmationAcceptKey()) }} }
+        </button>
+      </footer>
+    </section>
+  </div>
+}

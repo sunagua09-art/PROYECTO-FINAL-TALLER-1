@@ -1,0 +1,16 @@
+<div class="confirmation-backdrop">
+  <section class="confirmation-dialog" role="alertdialog" aria-modal="true" [attr.aria-label]="title()" [attr.aria-busy]="busy()">
+    <h2>{{ title() }}</h2>
+    <p>
+      {{ message() }}
+      @if (detail()) { <strong>{{ detail() }}</strong><span>?</span> }
+    </p>
+    @if (error()) { <p class="confirmation-error" role="alert">{{ error() }}</p> }
+    <footer>
+      <button type="button" class="confirmation-cancel" (click)="cancelled.emit()" [disabled]="busy()">{{ cancelLabel() }}</button>
+      <button type="button" class="confirmation-accept" (click)="accepted.emit()" [disabled]="busy()">
+        @if (busy()) { {{ busyLabel() }} } @else { {{ acceptLabel() }} }
+      </button>
+    </footer>
+  </section>
+</div>

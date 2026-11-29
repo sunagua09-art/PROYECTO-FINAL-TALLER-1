@@ -1,0 +1,398 @@
+/* BiblioUAJMS · renovación visual */
+:root {
+  --navy: #123b46;
+  --primary: #087f8c;
+  --bg: #f1f6f7;
+  --text: #19363c;
+  --muted: #6b8187;
+  --surface: #ffffff;
+  --line: #dce7e9;
+  --accent: #42b8ad;
+  --shadow-soft: 0 12px 34px rgba(20, 58, 68, .08);
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 92% 4%, rgba(66, 184, 173, .09), transparent 28rem), var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+button, input, select { font: inherit; }
+button { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease; }
+
+/* Navegación y marca */
+.legacy-sidebar {
+  width: 264px !important;
+  padding: 20px 16px !important;
+  background: linear-gradient(180deg, #123f4a 0%, #102f3a 100%) !important;
+  color: #e5f0f1 !important;
+  border: 0 !important;
+  border-right: 1px solid rgba(255,255,255,.09) !important;
+  box-shadow: 8px 0 28px rgba(13, 44, 53, .08);
+}
+@media (min-width: 701px) { .main-area { margin-left: 264px !important; } }
+.legacy-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: auto !important;
+  min-height: 70px;
+  margin: 0 2px 18px;
+  padding: 2px 3px 17px;
+  border-bottom: 1px solid rgba(226, 246, 246, .14);
+  color: #fff;
+  text-align: left;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #5dd0c2, #15929b);
+  box-shadow: 0 8px 18px rgba(3, 22, 28, .18), inset 0 1px rgba(255,255,255,.28);
+  color: #fff;
+  font-size: 23px;
+}
+.brand-copy { display: grid; gap: 3px; min-width: 0; }
+.brand-copy strong { color: #f5fbfb; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.brand-copy small { color: #a9c5c9; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.legacy-nav { gap: 17px !important; padding: 8px 2px 20px !important; }
+.legacy-sidebar .legacy-menu-label {
+  color: #91b3b8 !important;
+  font-size: 10px !important;
+  letter-spacing: .16em !important;
+}
+.sidebar-menu-groups { gap: 18px !important; }
+.sidebar-menu-section { gap: 5px !important; }
+.sidebar-menu-section h2 {
+  margin: 0 0 3px !important;
+  padding: 7px 10px !important;
+  border: 0 !important;
+  border-left: 3px solid var(--accent) !important;
+  border-radius: 0 7px 7px 0 !important;
+  background: transparent !important;
+  color: #b7d0d3 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.legacy-sidebar .legacy-submenu {
+  min-height: 42px !important;
+  padding: 9px 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: #d0e0e2 !important;
+  font-size: 13px !important;
+  line-height: 1.35;
+}
+.legacy-sidebar .legacy-submenu:hover {
+  border-color: rgba(129, 216, 208, .18) !important;
+  background: rgba(255,255,255,.08) !important;
+  color: #fff !important;
+}
+.legacy-sidebar .legacy-submenu.active {
+  border-color: rgba(111, 219, 205, .24) !important;
+  background: linear-gradient(100deg, rgba(40, 164, 162, .32), rgba(34, 119, 132, .25)) !important;
+  color: #fff !important;
+  box-shadow: inset 3px 0 var(--accent);
+}
+.legacy-sidebar .legacy-submenu i { color: #75c9c1; }
+.sidebar-navigation-state {
+  border: 1px solid rgba(217, 239, 240, .14) !important;
+  border-radius: 10px;
+  background: rgba(255,255,255,.07) !important;
+  color: #c2d6d8 !important;
+}
+
+/* Barra superior, fecha y controles */
+.legacy-topbar {
+  height: 70px;
+  min-height: 70px;
+  padding: 0 28px;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 4px 18px rgba(20, 58, 68, .045);
+  backdrop-filter: blur(12px);
+}
+@media (min-width: 701px) { .legacy-topbar .menu-toggle { display: none !important; } }
+.legacy-topbar .header-date-message {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  gap: 10px;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+}
+.legacy-topbar .literal-date { color: #526d73; font-size: 11px; font-weight: 700; letter-spacing: .055em; }
+.legacy-topbar .header-backend-message {
+  max-width: min(38vw, 520px);
+  color: #087f8c;
+  font-size: 12px;
+  font-weight: 600;
+}
+.legacy-topbar .top-actions { position: static; gap: 13px; margin-left: auto !important; }
+.legacy-role { padding: 0 !important; background: transparent !important; color: var(--text) !important; }
+.legacy-role select {
+  width: auto !important;
+  min-width: 145px;
+  max-width: 210px;
+  height: 40px !important;
+  padding: 0 34px 0 13px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  background: #f7fbfb !important;
+  color: #31545b !important;
+  font-size: 12px !important;
+}
+.legacy-role select:focus { outline: 3px solid rgba(8,127,140,.14); border-color: var(--primary) !important; }
+.legacy-profile-button { gap: 9px; padding: 3px; }
+.legacy-avatar {
+  width: 40px !important;
+  height: 40px !important;
+  border: 1px solid #cce6e5;
+  background: linear-gradient(145deg, #e3f6f3, #c9e9e8) !important;
+  color: #087f8c !important;
+  font-size: 21px !important;
+}
+.header-user-name { color: #29484e !important; font-size: 12px !important; font-weight: 650 !important; }
+.legacy-profile-menu { top: 48px !important; border: 1px solid var(--line) !important; border-radius: 14px !important; box-shadow: var(--shadow-soft); }
+.legacy-profile-body { gap: 20px !important; background: #f8fbfb; }
+.legacy-profile-body strong { color: #29484e !important; }
+.legacy-photo { border-radius: 12px; }
+.legacy-connect { height: 36px !important; border: 0 !important; border-radius: 9px !important; background: var(--primary) !important; font-weight: 600; }
+.legacy-connect:hover { background: #076b76 !important; }
+
+/* Área de trabajo y formularios generales */
+body, .app-shell { min-height: 100vh; }
+.main-area { background: transparent; }
+.legacy-content {
+  height: auto !important;
+  min-height: calc(100vh - 70px);
+  margin: 0 !important;
+  padding: clamp(18px, 3vw, 36px) !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.library-page-panel {
+  width: min(100%, 1120px) !important;
+  min-height: 320px !important;
+  padding: clamp(22px, 3vw, 34px) !important;
+  border: 1px solid rgba(205, 222, 224, .9) !important;
+  border-radius: 18px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-soft);
+  color: var(--text) !important;
+}
+.library-page-panel h1 { margin-bottom: 12px; color: #173c44; font-size: clamp(23px, 2.2vw, 30px); font-weight: 700; letter-spacing: -.025em; }
+.library-page-panel > p { color: var(--muted); }
+.book-search-form input, .language-picker select {
+  min-height: 44px;
+  border: 1px solid #cbdcde;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+}
+.book-search-form input:focus, .language-picker select:focus { outline: 3px solid rgba(8,127,140,.13); border-color: var(--primary); }
+.book-search-form button { min-height: 44px; border: 0; border-radius: 10px; background: var(--primary); font-weight: 600; }
+.book-search-form button:hover { background: #076b76; }
+.feature-note { border-left-color: var(--accent); border-radius: 0 9px 9px 0; background: #edf8f7; color: #315e62; }
+.genre-list li { padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; background: #f8fbfb; color: #35575d; }
+.language-picker select { padding: 9px 12px; }
+
+/* Diálogos */
+.modal-backdrop-custom { background: rgba(12, 39, 47, .58) !important; backdrop-filter: blur(3px); }
+.login-modal.legacy-login-modal {
+  width: min(440px, calc(100% - 28px));
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 28px 90px rgba(13, 42, 50, .25);
+  text-align: left;
+}
+.legacy-login-modal h2 {
+  height: auto;
+  margin: 0 0 23px;
+  padding: 0 28px 17px 0;
+  border-bottom: 1px solid var(--line);
+  color: #173c44;
+  font-size: 21px;
+  font-weight: 700;
+}
+.legacy-login-modal .modal-close { right: 16px; top: 15px; color: #6b8187; font-size: 14px; }
+.legacy-login-modal form { padding: 0; }
+.legacy-login-modal .legacy-field { display: grid; gap: 7px; margin: 0 0 16px; }
+.legacy-login-modal .legacy-field label { width: auto; margin: 0; color: #3b5960; font-size: 12px; font-weight: 650; }
+.legacy-login-modal .legacy-field input { width: 100%; height: 44px; padding: 9px 12px; border: 1px solid #cbdcde; border-radius: 10px; color: var(--text); font-size: 14px; }
+.legacy-login-modal .legacy-field input:focus { border-color: var(--primary); outline: 3px solid rgba(8,127,140,.13); }
+.legacy-login-actions { gap: 10px; margin-top: 20px; }
+.legacy-login-actions .btn-login, .legacy-login-actions .btn-cancel {
+  flex: 1;
+  width: auto;
+  height: 42px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+}
+.legacy-login-actions .btn-login:hover { background: #076b76; }
+.legacy-login-actions .btn-cancel { border-color: var(--line); background: #fff; color: #526d73; }
+.legacy-login-actions .btn-cancel:hover { background: #f2f7f7; }
+.login-error { border: 1px solid #f0cdca; border-radius: 9px; background: #fff5f4; color: #a43b3b; }
+
+/* Responsive layout */
+@media (max-width: 700px) {
+  .legacy-sidebar { width: min(276px, 88vw) !important; padding: 18px 14px !important; }
+  .main-area { margin-left: 0 !important; }
+  .legacy-topbar { min-height: 76px; padding: 8px 12px !important; border-bottom: 1px solid var(--line); }
+  .legacy-topbar .header-date-message { justify-content: center; gap: 3px 7px; }
+  .legacy-topbar .literal-date { white-space: normal; text-align: center; }
+  .legacy-topbar .header-backend-message { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+  .legacy-topbar .top-actions { gap: 7px; }
+  .legacy-role select { min-width: 0; max-width: 130px !important; height: 36px !important; padding: 0 25px 0 9px !important; }
+  .header-user-name { max-width: 110px !important; }
+  .legacy-content { min-height: calc(100vh - 82px); padding: 16px !important; }
+  .library-page-panel { min-height: 250px !important; }
+}
+@media (max-width: 420px) {
+  .legacy-topbar { padding-inline: 8px !important; }
+  .legacy-topbar .header-date-message { font-size: 9px; }
+  .legacy-topbar .top-actions { gap: 5px; }
+  .legacy-role select { max-width: 104px !important; font-size: 10px !important; }
+  .header-user-name { display: none; }
+  .legacy-content { padding: 12px !important; }
+  .library-page-panel { padding: 18px !important; }
+  .login-modal.legacy-login-modal { padding: 24px 20px; }
+  .legacy-login-actions { flex-direction: column; }
+}
+/* Formato renovado para la tabla de personas y sus diálogos */
+app-dashboard .people-management { color: #19363c; }
+app-dashboard .people-management .people-heading { align-items: center; margin-bottom: 22px; }
+app-dashboard .people-management .people-heading h1 { color: #173c44; font-size: clamp(24px, 2.2vw, 30px); font-weight: 700; letter-spacing: -.025em; }
+app-dashboard .people-management .people-heading p { color: #6b8187; font-size: 14px; }
+app-dashboard .people-management .people-heading-actions { gap: 9px; }
+app-dashboard .people-management .people-add,
+app-dashboard .people-management .people-refresh,
+app-dashboard .people-management .people-search,
+app-dashboard .people-management .people-save,
+app-dashboard .people-management .people-cancel,
+app-dashboard .people-management .people-add-phone,
+app-dashboard .people-management .people-row-view,
+app-dashboard .people-management .people-row-edit,
+app-dashboard .people-management .people-row-account,
+app-dashboard .people-management .people-row-status,
+app-dashboard .people-management .people-pagination button { min-height: 38px; border-radius: 9px; font-weight: 600; }
+app-dashboard .people-management .people-add,
+app-dashboard .people-management .people-refresh,
+app-dashboard .people-management .people-search,
+app-dashboard .people-management .people-save,
+app-dashboard .people-management .people-pagination button { border-color: #087f8c; background: #087f8c; color: #fff; }
+app-dashboard .people-management .people-add:hover,
+app-dashboard .people-management .people-refresh:hover,
+app-dashboard .people-management .people-search:hover,
+app-dashboard .people-management .people-save:hover,
+app-dashboard .people-management .people-pagination button:not(:disabled):hover { transform: translateY(-1px); border-color: #076b76; background: #076b76; box-shadow: 0 6px 14px rgba(8,127,140,.17); }
+app-dashboard .people-management .people-filters { display: grid; grid-template-columns: minmax(220px,1fr) minmax(150px,190px) minmax(160px,205px) auto; align-items: end; gap: 12px; margin-bottom: 18px; padding: 16px; border: 1px solid #dce7e9; border-radius: 14px; background: #fff; box-shadow: 0 5px 18px rgba(20,58,68,.035); }
+app-dashboard .people-management .people-filters label { color: #3b5960; font-size: 12px; }
+app-dashboard .people-management .people-filters input,
+app-dashboard .people-management .people-filters select,
+app-dashboard .people-management .people-form-grid input,
+app-dashboard .people-management .people-form-grid select,
+app-dashboard .people-management .people-phone-row input,
+app-dashboard .people-management .people-credential-field input { min-height: 42px; border: 1px solid #cbdcde; border-radius: 9px; color: #19363c; }
+app-dashboard .people-management .people-filters input:focus,
+app-dashboard .people-management .people-filters select:focus,
+app-dashboard .people-management .people-form-grid input:focus,
+app-dashboard .people-management .people-form-grid select:focus,
+app-dashboard .people-management .people-phone-row input:focus,
+app-dashboard .people-management .people-credential-field input:focus { border-color: #087f8c; outline: 3px solid rgba(8,127,140,.12); }
+app-dashboard .people-management .people-search { min-height: 42px; padding-inline: 16px; }
+app-dashboard .people-management .people-table-wrap { overflow: auto; border: 1px solid #dce7e9; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgba(20,58,68,.045); }
+app-dashboard .people-management .people-table { min-width: 900px; border-collapse: separate; border-spacing: 0; color: #29484e; font-size: 13px; }
+app-dashboard .people-management .people-table th { position: sticky; top: 0; padding: 14px 13px; border: 0; border-bottom: 1px solid #d5e4e5; background: #eaf3f4; color: #31575e; font-size: 11px; font-weight: 700; letter-spacing: .035em; text-transform: uppercase; }
+app-dashboard .people-management .people-table th:first-child { border-top-left-radius: 13px; }
+app-dashboard .people-management .people-table th:last-child { border-top-right-radius: 13px; }
+app-dashboard .people-management .people-table td { padding: 14px 13px; border-bottom: 1px solid #edf2f3; vertical-align: middle; }
+app-dashboard .people-management .people-table tbody tr:nth-child(even) { background: #fbfdfd; }
+app-dashboard .people-management .people-table tbody tr:hover { background: #f0f8f8; }
+app-dashboard .people-management .people-table tbody tr:last-child td { border-bottom: 0; }
+app-dashboard .people-management .person-avatar { flex-basis: 42px; width: 42px; height: 42px; background: #e5f2f3; color: #087f8c; }
+app-dashboard .people-management .person-details strong,
+app-dashboard .people-management .person-account strong { color: #23444b; font-size: 13px; }
+app-dashboard .people-management .person-details small,
+app-dashboard .people-management .person-account small { color: #74888d; }
+app-dashboard .people-management .people-status { padding: 5px 9px; font-size: 11px; }
+app-dashboard .people-management .people-status.is-active { background: #e5f5ed; color: #18704a; }
+app-dashboard .people-management .people-status.is-inactive { background: #fff0ef; color: #a8423e; }
+app-dashboard .people-management .people-row-actions { align-items: stretch; gap: 6px; min-width: 132px; }
+app-dashboard .people-management .people-row-view,
+app-dashboard .people-management .people-row-edit,
+app-dashboard .people-management .people-row-account,
+app-dashboard .people-management .people-row-status { justify-content: flex-start; padding: 7px 10px; background: #fff; font-size: 11px; }
+app-dashboard .people-management .people-row-view,
+app-dashboard .people-management .people-row-edit,
+app-dashboard .people-management .people-row-account { border-color: #b9d9db; color: #087f8c; }
+app-dashboard .people-management .people-row-view:hover,
+app-dashboard .people-management .people-row-edit:hover,
+app-dashboard .people-management .people-row-account:hover { background: #eff8f8; }
+app-dashboard .people-management .people-row-status.is-deactivate { border-color: #edc6c3; background: #fff8f7; color: #a8423e; }
+app-dashboard .people-management .people-row-status.is-reactivate { border-color: #b8ddc8; background: #f4fbf7; color: #18704a; }
+app-dashboard .people-management .people-pagination { margin-top: 18px; color: #6b8187; }
+app-dashboard .people-management .people-pagination button { padding: 7px 13px; }
+app-dashboard .people-management .people-pagination button:disabled { opacity: .48; }
+app-dashboard .people-management .people-message { border-color: #d4e6e7; border-radius: 10px; background: #f1f8f8; color: #49696f; }
+app-dashboard .people-management .people-error { border-color: #f0cdca; background: #fff5f4; color: #a43b3b; }
+app-dashboard .people-management .people-form-modal,
+app-dashboard .people-management .people-confirm-dialog { border: 1px solid #d5e3e5; border-radius: 16px; box-shadow: 0 24px 70px rgba(14,44,52,.22); }
+app-dashboard .people-management .people-form-heading { padding: 17px 22px; border-color: #e1eaeb; background: #f8fbfb; }
+app-dashboard .people-management .people-form-heading h2,
+app-dashboard .people-management .people-confirm-dialog h2 { color: #173c44; font-weight: 700; }
+app-dashboard .people-management .people-form-close { width: 34px; height: 34px; border-radius: 9px; }
+app-dashboard .people-management .people-form-close:hover { background: #eaf3f4; color: #087f8c; }
+app-dashboard .people-management .people-form { padding: 22px; }
+app-dashboard .people-management .people-form-grid { gap: 16px; }
+app-dashboard .people-management .people-form-grid label,
+app-dashboard .people-management .people-credential-field { color: #3b5960; font-size: 12px; }
+app-dashboard .people-management .people-phone-fields { border-color: #dce7e9; border-radius: 11px; }
+app-dashboard .people-management .people-phone-fields legend { color: #31575e; }
+app-dashboard .people-management .people-phone-row button { border-radius: 9px; }
+app-dashboard .people-management .people-add-phone { border-radius: 9px; }
+app-dashboard .people-management .people-cancel { border-color: #cbdcde; color: #526d73; }
+app-dashboard .people-management .people-cancel:hover { background: #f3f8f8; }
+app-dashboard .people-management .people-detail-content h3 { color: #173c44; font-weight: 700; }
+app-dashboard .people-management .people-detail-grid dt { color: #6b8187; }
+app-dashboard .people-management .people-detail-grid dd { color: #29484e; }
+@media (max-width: 850px) {
+  app-dashboard .people-management .people-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  app-dashboard .people-management .people-name-filter { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  app-dashboard .people-management .people-heading { align-items: stretch; }
+  app-dashboard .people-management .people-heading-actions { justify-content: flex-end; }
+  app-dashboard .people-management .people-filters { grid-template-columns: 1fr; padding: 13px; }
+  app-dashboard .people-management .people-name-filter { grid-column: auto; }
+  app-dashboard .people-management .people-search { width: 100%; }
+  app-dashboard .people-management .people-form-heading { padding: 14px 16px; }
+  app-dashboard .people-management .people-form { padding: 16px; }
+  app-dashboard .people-management .people-form-actions { flex-wrap: wrap; }
+  app-dashboard .people-management .people-form-actions button { flex: 1; }
+}
+/* Logo de libro circular inspirado en la referencia compartida */
+.legacy-logo .brand-logo {
+  display: block;
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 3px 7px rgba(5, 20, 26, .2));
+}

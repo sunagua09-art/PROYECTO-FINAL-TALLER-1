@@ -1,0 +1,37 @@
+<section class="areas-form-card" aria-labelledby="areas-title">
+  <header>
+    <span class="areas-kicker">{{ language.text('areasManagement') }}</span>
+    <h1 id="areas-title">{{ language.text('areasManagement') }}</h1>
+    <p>{{ language.text('areaDescription') }}</p>
+  </header>
+
+  <form (submit)="save($event)">
+    <label for="area-name">{{ language.text('areaField') }}</label>
+    <input
+      id="area-name"
+      type="text"
+      [value]="name()"
+      (input)="name.set($any($event.target).value)"
+      [placeholder]="language.text('areaPlaceholder')"
+      maxlength="40"
+      pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+"
+      required>
+    <small>{{ language.text('areaLettersOnly') }}</small>
+
+    @if (error()) {
+      <p class="areas-feedback areas-error" role="alert">{{ error() }}</p>
+    }
+    @if (success()) {
+      <p class="areas-feedback areas-success" role="status">{{ success() }}</p>
+    }
+
+    <footer>
+      <button class="areas-button areas-secondary" type="button" (click)="cancel()" [disabled]="saving()">
+        {{ language.text('areaCancel') }}
+      </button>
+      <button class="areas-button areas-primary" type="submit" [disabled]="saving()">
+        {{ language.text(saving() ? 'areaSaving' : 'areaSave') }}
+      </button>
+    </footer>
+  </form>
+</section>

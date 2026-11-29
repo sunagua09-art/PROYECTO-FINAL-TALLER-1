@@ -1,0 +1,105 @@
+<section class="user-role-management">
+  <header class="user-role-heading">
+    <div>
+      <h1>{{ language.text('userRoleAssignment') }}</h1>
+      <p>{{ language.text('userRoleAssignmentDescription') }}</p>
+    </div>
+  </header>
+
+  <div class="user-role-columns">
+    <section class="user-role-panel" aria-labelledby="user-role-users-title">
+      <header><h2 id="user-role-users-title">{{ language.text('userRoleUsers') }}</h2></header>
+      <form class="user-role-tools" (submit)="searchUsers($event)">
+        <label for="user-role-user-filter">{{ language.text('userRoleUserFilter') }}</label>
+        <div class="user-role-search-row">
+          <input id="user-role-user-filter" type="search" [value]="userFilterInput()"
+            (input)="userFilterInput.set($any($event.target).value)"
+            [placeholder]="language.text('userRoleUserSearchPlaceholder')">
+          <button class="user-role-button primary" type="submit" [disabled]="usersLoading()">{{ language.text('search') }}</button>
+        </div>
+      </form>
+
+      @if (usersLoading()) {
+        <p class="user-role-message" role="status">{{ language.text('userRoleLoadingUsers') }}</p>
+      } @else if (usersError()) {
+        <p class="user-role-message error" role="alert">{{ usersError() }}</p>
+      } @else if (users(); as data) {
+        @if (data.content.length === 0) {
+          <p class="user-role-message">{{ language.text('userRoleNoUsers') }}</p>
+        } @else {
+          <div class="user-role-list" [attr.aria-label]="language.text('userRoleUsers')">
+            @for (user of data.content; track user.login) {
+              <label class="user-role-row" [class.selected]="selectedUser()?.login === user.login">
+                <input type="radio" name="user-role-user" [checked]="selectedUser()?.login === user.login"
+                  [attr.aria-label]="nombreCompleto(user)" (change)="selectUser(user)">
+                <span><strong>{{ nombreCompleto(user) }}</strong><small>{{ language.text('userRoleLogin') }}: {{ user.login }}</small></span>
+              </label>
+            }
+          </div>
+          <footer class="user-role-pagination">
+            <span>{{ language.text('peoplePage') }} {{ userPage() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages || 1 }} · {{ data.totalElements }}</span>
+            <div>
+              <button type="button" (click)="changeUserPage(-1)" [disabled]="data.first || usersLoading()">{{ language.text('peoplePrevious') }}</button>
+              <button type="button" (click)="changeUserPage(1)" [disabled]="data.last || usersLoading()">{{ language.text('peopleNext') }}</button>
+            </div>
+          </footer>
+        }
+      }
+    </section>
+
+    <section class="user-role-panel" aria-labelledby="user-role-roles-title">
+      <header>
+        <h2 id="user-role-roles-title">{{ language.text('userRoleRoles') }}</h2>
+        @if (selectedUser(); as user) { <p>{{ language.text('userRoleSelectedUser') }}: <strong>{{ nombreCompleto(user) }}</strong></p> }
+      </header>
+      <form class="user-role-tools" (submit)="searchRoles($event)">
+        <label for="user-role-role-filter">{{ language.text('userRoleRoleFilter') }}</label>
+        <div class="user-role-search-row">
+          <input id="user-role-role-filter" type="search" [value]="roleFilterInput()"
+            (input)="roleFilterInput.set($any($event.target).value)"
+            [placeholder]="language.text('userRoleRoleSearchPlaceholder')" [disabled]="!selectedUser()">
+          <button class="user-role-button primary" type="submit" [disabled]="!selectedUser() || rolesLoading()">{{ language.text('search') }}</button>
+        </div>
+        <fieldset class="user-role-filter-options" [disabled]="!selectedUser() || rolesLoading()">
+          <legend>{{ language.text('userRoleAssignmentFilter') }}</legend>
+          <label><input type="radio" name="user-role-assignment-filter" value="todos" [checked]="assignmentFilter() === 'todos'" (change)="changeAssignmentFilter($event)"> {{ language.text('userRoleAll') }}</label>
+          <label><input type="radio" name="user-role-assignment-filter" value="asignados" [checked]="assignmentFilter() === 'asignados'" (change)="changeAssignmentFilter($event)"> {{ language.text('userRoleAssignedOnly') }}</label>
+          <label><input type="radio" name="user-role-assignment-filter" value="no-asignados" [checked]="assignmentFilter() === 'no-asignados'" (change)="changeAssignmentFilter($event)"> {{ language.text('userRoleUnassignedOnly') }}</label>
+        </fieldset>
+      </form>
+
+      @if (actionError()) { <p class="user-role-message error" role="alert">{{ actionError() }}</p> }
+      @if (savedMessage()) { <p class="user-role-message success" role="status">{{ savedMessage() }}</p> }
+      @if (!selectedUser()) {
+        <p class="user-role-message">{{ language.text('userRoleSelectUser') }}</p>
+      } @else if (rolesLoading()) {
+        <p class="user-role-message" role="status">{{ language.text('userRoleLoadingRoles') }}</p>
+      } @else if (rolesError()) {
+        <p class="user-role-message error" role="alert">{{ rolesError() }}</p>
+      } @else if (roles(); as data) {
+        @if (data.content.length === 0) {
+          <p class="user-role-message">{{ language.text('userRoleNoRoles') }}</p>
+        } @else {
+          <div class="user-role-list role-list" [attr.aria-label]="language.text('userRoleRoles')">
+            @for (role of data.content; track role.codr) {
+              <label class="user-role-row" [class.assigned]="role.asignado">
+                <input type="checkbox" [checked]="role.asignado" [disabled]="isSaving(selectedUser()!.login, role.codr)"
+                  [attr.aria-label]="role.nombre" (change)="toggleRole(role, $any($event.target).checked)">
+                <span><strong>{{ role.nombre }}</strong><small>{{ language.text('peopleCode') }}: {{ role.codr }}</small></span>
+                <span class="user-role-state" [class.unassigned]="!role.asignado">{{ language.text(role.asignado ? 'userRoleAssigned' : 'userRoleNotAssigned') }}</span>
+                @if (isSaving(selectedUser()!.login, role.codr)) { <small>{{ language.text('userRoleSaving') }}</small> }
+              </label>
+            }
+          </div>
+          <footer class="user-role-pagination">
+            <span>{{ language.text('peoplePage') }} {{ rolePage() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages || 1 }} · {{ data.totalElements }}</span>
+            <div>
+              <button type="button" (click)="changeRolePage(-1)" [disabled]="data.first || rolesLoading()">{{ language.text('peoplePrevious') }}</button>
+              <button type="button" (click)="changeRolePage(1)" [disabled]="data.last || rolesLoading()">{{ language.text('peopleNext') }}</button>
+            </div>
+          </footer>
+        }
+      }
+    </section>
+  </div>
+</section>

@@ -1,0 +1,144 @@
+<section class="loan-page">
+  <header class="loan-heading">
+    <div>
+      <h1>{{ language.text('loansManagement') }}</h1>
+      <p>{{ language.text('loansDescription') }}</p>
+    </div>
+    <div class="loan-heading-actions">
+      <button type="button" class="loan-button" (click)="refresh()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ language.text('peopleRefresh') }}
+      </button>
+      <button type="button" class="loan-button loan-primary" (click)="openCreate()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ language.text('loansAdd') }}
+      </button>
+    </div>
+  </header>
+
+  <form class="loan-filters" (submit)="search($event)">
+    <label>{{ language.text('loansDateFrom') }}
+      <input type="date" [value]="fechaDesde()" (input)="fechaDesde.set($any($event.target).value)">
+    </label>
+    <label>{{ language.text('loansDateTo') }}
+      <input type="date" [value]="fechaHasta()" (input)="fechaHasta.set($any($event.target).value)">
+    </label>
+    <label class="loan-filter-student">{{ language.text('loansStudentFilter') }}
+      <input type="search" [value]="estudianteFiltro()" (input)="estudianteFiltro.set($any($event.target).value)"
+        [placeholder]="language.text('loansStudentPlaceholder')">
+    </label>
+    <label>{{ language.text('loansStatus') }}
+      <select [value]="estadoFiltro()" (change)="changeStatus($event)">
+        <option value="1">{{ language.text('loansActive') }}</option>
+        <option value="0">{{ language.text('loansInactive') }}</option>
+        <option value="">{{ language.text('loansAll') }}</option>
+      </select>
+    </label>
+    <button type="submit" class="loan-button loan-primary" [disabled]="loading()">
+      <i class="bi bi-search" aria-hidden="true"></i> {{ language.text('loansSearch') }}
+    </button>
+  </form>
+
+  @if (loadError()) { <p class="loan-message loan-error" role="alert">{{ loadError() }}</p> }
+  @if (loading()) {
+    <p class="loan-message" role="status">{{ language.text('loansLoading') }}</p>
+  } @else if (result(); as data) {
+    @if (data.content.length === 0) {
+      <p class="loan-message">{{ language.text('loansNoResults') }}</p>
+    } @else {
+      <div class="loan-table-wrap">
+        <table class="loan-table">
+          <thead><tr>
+            <th>{{ language.text('loansCode') }}</th><th>{{ language.text('loansDate') }}</th>
+            <th>{{ language.text('loansStudent') }}</th><th>{{ language.text('loansPeriod') }}</th>
+            <th>{{ language.text('loansType') }}</th><th>{{ language.text('loansCopies') }}</th>
+            <th>{{ language.text('loansStatus') }}</th><th>{{ language.text('loansActions') }}</th>
+          </tr></thead>
+          <tbody>
+            @for (loan of data.content; track loan.codp) {
+              <tr>
+                <td>#{{ loan.codp }}</td><td>{{ loan.fecha }}</td><td>{{ loan.estudiante }}</td>
+                <td>{{ loan.fini }} – {{ loan.ffin }}</td><td>{{ typeLabel(loan.tipopres) }}</td>
+                <td>{{ loan.totalEjemplares }} <small>({{ loan.prestados }} {{ language.text('loansPending') }}, {{ loan.devueltos }} {{ language.text('loansReturned') }})</small></td>
+                <td><span class="loan-status" [class.is-inactive]="loan.estado !== 1">{{ language.text(loan.estado === 1 ? 'loansActive' : 'loansInactive') }}</span></td>
+                <td class="loan-row-actions">
+                  <button type="button" (click)="openDetail(loan)" [title]="language.text('loansDetails')" [attr.aria-label]="language.text('loansDetails') + ' ' + loan.codp"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                  <button type="button" (click)="openReceipt(loan)" [title]="language.text('loansReceipt')" [attr.aria-label]="language.text('loansReceipt') + ' ' + loan.codp"><i class="bi bi-printer" aria-hidden="true"></i></button>
+                  @if (loan.estado === 1) {
+                    <button class="loan-danger" type="button" (click)="requestCancel(loan)" [title]="language.text('loansConfirmCancel')" [attr.aria-label]="language.text('loansConfirmCancel') + ' ' + loan.codp"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="loan-pagination">
+        <span>{{ language.text('peoplePage') }} {{ page() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages }} · {{ data.totalElements }}</span>
+        <div><button type="button" (click)="previousPage()" [disabled]="data.first || loading()">{{ language.text('peoplePrevious') }}</button>
+          <button type="button" (click)="nextPage()" [disabled]="data.last || loading()">{{ language.text('peopleNext') }}</button></div>
+      </footer>
+    }
+  }
+
+  @if (detailLoading()) { <p class="loan-message" role="status">{{ language.text('peopleLoadingDetail') }}</p> }
+  @if (detail(); as info) {
+    <section class="loan-detail">
+      <header><div><h2>{{ language.text('loansDetails') }} #{{ info.prestamo.codp }}</h2><p>{{ info.prestamo.estudiante }} · {{ info.prestamo.fecha }}</p></div>
+        <div class="loan-heading-actions"><button type="button" class="loan-button" (click)="printReceipt()"><i class="bi bi-printer" aria-hidden="true"></i> {{ language.text('loansReceipt') }}</button>
+          <button type="button" class="loan-button" (click)="closeDetail()">{{ language.text('close') }}</button></div></header>
+      @if (detailError()) { <p class="loan-message loan-error" role="alert">{{ detailError() }}</p> }
+      <p>{{ language.text('loansType') }}: {{ typeLabel(info.prestamo.tipopres) }} · {{ language.text('loansPeriod') }}: {{ info.prestamo.fini }} – {{ info.prestamo.ffin }}</p>
+      <div class="loan-table-wrap"><table class="loan-table"><thead><tr><th>{{ language.text('loansCode') }}</th><th>{{ language.text('loansStudent') }}</th><th>{{ language.text('loansStatus') }}</th></tr></thead>
+        <tbody>@for (copy of info.ejemplares; track copy.codinv) {<tr><td>{{ copy.codinv }}</td><td>{{ copy.titulo }}</td><td>{{ language.text(copy.estado === 1 ? 'loansPending' : 'loansReturned') }}</td></tr>}</tbody>
+      </table></div>
+    </section>
+  }
+
+  @if (formOpen()) {
+    <div class="loan-backdrop"><section class="loan-dialog" role="dialog" aria-modal="true" [attr.aria-label]="language.text('loansCreateTitle')">
+      <header><h2>{{ language.text('loansCreateTitle') }}</h2><button type="button" class="loan-close" (click)="closeCreate()" [disabled]="confirmationBusy()" [attr.aria-label]="language.text('close')"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
+      <form class="loan-form" (submit)="requestCreate($event)">
+        <div class="loan-student-search">
+          <label>{{ language.text('loansSelectStudent') }}
+            <select [value]="selectedCi() ?? ''" (change)="selectStudent($event)" required>
+              <option value="">{{ language.text('loansSelectStudent') }}</option>
+              @for (student of students(); track student.ci) {<option [value]="student.ci">{{ student.nombre }} · CI {{ student.ci }}</option>}
+            </select>
+          </label>
+          <div><label>{{ language.text('loansStudentSearch') }}<input type="search" [value]="studentSearch()" (input)="studentSearch.set($any($event.target).value)" [placeholder]="language.text('loansStudentPlaceholder')"></label>
+            <button type="button" class="loan-button" (click)="searchStudents()">{{ language.text('loansSearch') }}</button></div>
+        </div>
+        @if (students().length === 0) {<p class="loan-hint">{{ language.text('loansNoStudents') }}</p>}
+        <div class="loan-date-fields">
+          <label>{{ language.text('loansTransactionDate') }}<input type="date" [value]="transactionDate()" (input)="transactionDate.set($any($event.target).value)" required></label>
+          <label>{{ language.text('loansStartDate') }}<input type="date" [value]="startDate()" (input)="startDate.set($any($event.target).value)" required></label>
+          <label>{{ language.text('loansEndDate') }}<input type="date" [value]="dueDate()" (input)="dueDate.set($any($event.target).value)" required></label>
+        </div>
+        <label class="loan-type-field">{{ language.text('loansType') }}
+          <select [value]="loanType()" (change)="selectLoanType($event)"><option value="1">{{ language.text('loansHome') }}</option><option value="2">{{ language.text('loansRoom') }}</option></select>
+        </label>
+        <div class="loan-copy-picker">
+          <h3>{{ language.text('loansAvailableCopies') }}</h3>
+          <div class="loan-copy-search"><input type="search" [value]="copySearch()" (input)="copySearch.set($any($event.target).value)" [placeholder]="language.text('loansCopySearch')">
+            <button type="button" class="loan-button" (click)="searchCopies()">{{ language.text('loansSearch') }}</button></div>
+          @for (copyId of copyRows(); track $index; let i = $index) {
+            <div class="loan-copy-row"><select [value]="copyId ?? ''" (change)="selectCopy(i, $event)" required>
+              <option value="">{{ language.text('loansSelectCopy') }}</option>
+              @for (copy of copies(); track copy.codinv) {<option [value]="copy.codinv">{{ copy.codinv }} · {{ copy.titulo }} @if (copy.isbn) { · ISBN {{ copy.isbn }} }</option>}
+            </select><button type="button" class="loan-remove" (click)="removeCopyRow(i)" [disabled]="copyRows().length <= 1">{{ language.text('loansRemoveCopy') }}</button></div>
+          }
+          <button type="button" class="loan-button" (click)="addCopyRow()"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ language.text('loansAddCopy') }}</button>
+        </div>
+        @if (formError()) {<p class="loan-message loan-error" role="alert">{{ formError() }}</p>}
+        <footer><button type="button" class="loan-button" (click)="closeCreate()" [disabled]="confirmationBusy()">{{ language.text('loansCancel') }}</button>
+          <button type="submit" class="loan-button loan-primary" [disabled]="formLoading() || confirmationBusy()">{{ language.text('loansSave') }}</button></footer>
+      </form>
+    </section></div>
+  }
+
+  @if (confirmationOpen()) {
+    <app-confirmation-dialog [title]="language.text('loansConfirmTitle')" [message]="confirmationMessage()"
+      [detail]="confirmationDetail()" [cancelLabel]="language.text('loansCancel')" [acceptLabel]="language.text('loansConfirmAccept')"
+      [busyLabel]="language.text('loansConfirming')" [busy]="confirmationBusy()" [error]="confirmationError()"
+      (accepted)="confirmAction()" (cancelled)="cancelConfirmation()" />
+  }
+</section>

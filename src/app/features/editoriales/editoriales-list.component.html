@@ -1,0 +1,131 @@
+<section class="pub-management">
+  <header class="pub-heading">
+    <div>
+      <h1>{{ language.text('editorialManagement') }}</h1>
+      <p>{{ language.text('editorialsDescription') }}</p>
+    </div>
+    <div class="pub-heading-actions">
+      <button class="pub-action-button" type="button" (click)="refresh()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ language.text('editorialsRefresh') }}
+      </button>
+      <button class="pub-action-button pub-primary" type="button" (click)="openCreate()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ language.text('editorialsAdd') }}
+      </button>
+    </div>
+  </header>
+
+  <form class="pub-filters" (submit)="search($event)">
+    <label class="pub-name-filter">
+      {{ language.text('editorialsName') }}
+      <input type="search" [value]="nameInput()" (input)="nameInput.set($any($event.target).value)"
+        [placeholder]="language.text('editorialsSearchPlaceholder')"
+        [attr.aria-label]="language.text('editorialsSearchPlaceholder')">
+    </label>
+    <label>
+      {{ language.text('editorialsStatus') }}
+      <select [value]="statusFilter()" (change)="changeStatusFilter($event)">
+        <option value="">{{ language.text('editorialsAllStatuses') }}</option>
+        <option value="1">{{ language.text('peopleActiveFilter') }}</option>
+        <option value="0">{{ language.text('peopleInactiveFilter') }}</option>
+      </select>
+    </label>
+    <button class="pub-action-button pub-primary pub-search" type="submit" [disabled]="loading()">
+      <i class="bi bi-search" aria-hidden="true"></i> {{ language.text('editorialsSearch') }}
+    </button>
+  </form>
+
+  @if (loadError()) { <p class="pub-message pub-error" role="alert">{{ loadError() }}</p> }
+
+  @if (loading()) {
+    <p class="pub-message" role="status">{{ language.text('editorialsLoading') }}</p>
+  } @else if (result(); as data) {
+    @if (data.content.length === 0) {
+      <p class="pub-message">{{ language.text('editorialsNoResults') }}</p>
+    } @else {
+      <div class="pub-table-wrap">
+        <table class="pub-table">
+          <thead>
+            <tr>
+              <th>{{ language.text('editorialsName') }}</th>
+              <th>{{ language.text('editorialsStatus') }}</th>
+              <th>{{ language.text('editorialsActions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (editorial of data.content; track editorial.code) {
+              <tr>
+                <td>
+                  <strong class="pub-name">{{ editorial.nombre }}</strong>
+                  <small class="pub-code">{{ language.text('peopleCode') }}: {{ editorial.code }}</small>
+                </td>
+                <td>
+                  <span class="pub-status" [class.is-active]="editorial.estado === 1" [class.is-inactive]="editorial.estado !== 1">
+                    {{ language.text(editorial.estado === 1 ? 'peopleActive' : 'peopleInactive') }}
+                  </span>
+                </td>
+                <td class="pub-row-actions">
+                  <button class="pub-edit" type="button" (click)="openEdit(editorial)">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> {{ language.text('editorialsEdit') }}
+                  </button>
+                  <button type="button" [class.pub-enable]="editorial.estado !== 1" [class.pub-deactivate]="editorial.estado === 1"
+                    (click)="requestStatusChange(editorial)">
+                    <i class="bi" [class.bi-check-circle]="editorial.estado !== 1" [class.bi-slash-circle]="editorial.estado === 1" aria-hidden="true"></i>
+                    {{ language.text(editorial.estado === 1 ? 'editorialsDeactivate' : 'editorialsReactivate') }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pub-pagination">
+        <span>{{ language.text('peoplePage') }} {{ page() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages }} · {{ data.totalElements }}</span>
+        <div>
+          <button type="button" (click)="previousPage()" [disabled]="data.first || loading()">{{ language.text('peoplePrevious') }}</button>
+          <button type="button" (click)="nextPage()" [disabled]="data.last || loading()">{{ language.text('peopleNext') }}</button>
+        </div>
+      </footer>
+    }
+  }
+
+  @if (formOpen()) {
+    <div class="pub-backdrop">
+      <section class="pub-form-dialog" role="dialog" aria-modal="true" [attr.aria-label]="language.text(editingEditorial() ? 'editorialsEdit' : 'editorialsAdd')">
+        <header>
+          <h2>{{ language.text(editingEditorial() ? 'editorialsEdit' : 'editorialsAdd') }}</h2>
+          <button type="button" class="pub-close" [attr.aria-label]="language.text('close')" (click)="closeForm()" [disabled]="confirmationBusy()">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </header>
+        <form (submit)="requestSaveConfirmation($event)">
+          <label class="pub-form-field">
+            {{ language.text('editorialsName') }}
+            <input type="text" [value]="formName()" (input)="formName.set($any($event.target).value)"
+              maxlength="40" required autofocus [attr.aria-label]="language.text('editorialsName')">
+          </label>
+          @if (formError()) { <p class="pub-message pub-error" role="alert">{{ formError() }}</p> }
+          <footer>
+            <button class="pub-cancel" type="button" (click)="cancelForm()" [disabled]="confirmationBusy()">{{ language.text('editorialsCancel') }}</button>
+            <button class="pub-action-button pub-primary" type="submit" [disabled]="confirmationBusy()">{{ language.text('editorialsSave') }}</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (confirmationOpen()) {
+    <app-confirmation-dialog
+      [title]="language.text('editorialsConfirmTitle')"
+      [message]="confirmationMessage()"
+      [detail]="confirmationDetail()"
+      [cancelLabel]="language.text('editorialsCancel')"
+      [acceptLabel]="language.text('editorialsConfirmAccept')"
+      [busyLabel]="language.text('editorialsConfirming')"
+      [busy]="confirmationBusy()"
+      [error]="confirmationError()"
+      (accepted)="confirmPendingAction()"
+      (cancelled)="cancelConfirmation()" />
+  }
+</section>
+

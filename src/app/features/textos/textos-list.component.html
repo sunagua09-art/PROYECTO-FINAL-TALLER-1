@@ -1,0 +1,160 @@
+<section class="texts-management">
+  <header class="texts-heading">
+    <div>
+      <h1>{{ language.text('textManagement') }}</h1>
+      <p>{{ language.text('textsDescription') }}</p>
+    </div>
+    <div class="texts-heading-actions">
+      <button class="texts-button" type="button" (click)="refresh()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ language.text('peopleRefresh') }}
+      </button>
+      <button class="texts-button texts-primary" type="button" (click)="openCreate()" [disabled]="optionsLoading() || !!optionsError()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ language.text('textsAdd') }}
+      </button>
+    </div>
+  </header>
+
+  <form class="texts-filters" (submit)="search($event)">
+    <label>
+      {{ language.text('textsFilter') }}
+      <input type="search" [value]="filterInput()" (input)="filterInput.set($any($event.target).value)"
+        [placeholder]="language.text('textsSearchPlaceholder')">
+    </label>
+    <button class="texts-button texts-primary" type="submit" [disabled]="loading()">
+      <i class="bi bi-search" aria-hidden="true"></i> {{ language.text('authorsSearch') }}
+    </button>
+  </form>
+
+  @if (optionsError()) { <p class="texts-message texts-error" role="alert">{{ optionsError() }}</p> }
+  @if (loadError()) { <p class="texts-message texts-error" role="alert">{{ loadError() }}</p> }
+  @if (loading()) {
+    <p class="texts-message" role="status">{{ language.text('textsLoading') }}</p>
+  } @else if (result(); as data) {
+    @if (data.content.length === 0) {
+      <p class="texts-message">{{ language.text('textsNoResults') }}</p>
+    } @else {
+      <div class="texts-table-wrap">
+        <table class="texts-table">
+          <thead><tr>
+            <th>{{ language.text('textsTitle') }}</th>
+            <th>ISBN</th>
+            <th>{{ language.text('textsArea') }}</th>
+            <th>{{ language.text('textsEditorial') }}</th>
+            <th>{{ language.text('textsAuthors') }}</th>
+            <th>{{ language.text('textsTypes') }}</th>
+            <th>{{ language.text('authorsActions') }}</th>
+          </tr></thead>
+          <tbody>
+            @for (text of data.content; track text.codt) {
+              <tr>
+                <td><strong>{{ text.titulo }}</strong><small>{{ language.text('peopleCode') }}: {{ text.codt }}</small></td>
+                <td>{{ text.isbn || '—' }}</td>
+                <td>{{ text.area }}</td>
+                <td>{{ text.editorial }}</td>
+                <td>{{ fullAuthors(text) }}</td>
+                <td>
+                  @for (tipo of text.tipos; track tipo.codtipo) {
+                    <span class="texts-type-chip">{{ tipo.nombre }}</span>
+                    @if (tipo.docum) { <a class="texts-document-link" [href]="documentUrl(tipo.docum)" target="_blank" rel="noopener">{{ language.text('textsOpenDocument') }}</a> }
+                  }
+                  @if (!text.tipos.length) { <span>—</span> }
+                </td>
+                <td><button class="texts-edit" type="button" (click)="openEdit(text)"><i class="bi bi-pencil-square" aria-hidden="true"></i> {{ language.text('textsEdit') }}</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="texts-pagination">
+        <span>{{ language.text('peoplePage') }} {{ page() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages }} · {{ data.totalElements }}</span>
+        <div>
+          <button type="button" (click)="previousPage()" [disabled]="data.first || loading()">{{ language.text('peoplePrevious') }}</button>
+          <button type="button" (click)="nextPage()" [disabled]="data.last || loading()">{{ language.text('peopleNext') }}</button>
+        </div>
+      </footer>
+    }
+  }
+
+  @if (formOpen()) {
+    <div class="texts-backdrop">
+      <section class="texts-dialog" role="dialog" aria-modal="true" [attr.aria-label]="language.text(editingText() ? 'textsEdit' : 'textsAdd')">
+        <header class="texts-dialog-heading">
+          <h2>{{ language.text(editingText() ? 'textsEdit' : 'textsAdd') }}</h2>
+          <button type="button" class="texts-close" (click)="closeForm()" [disabled]="saving()" [attr.aria-label]="language.text('close')"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        </header>
+        <form class="texts-form" (submit)="save($event)">
+          <div class="texts-form-grid">
+            <label class="texts-field texts-field-wide">{{ language.text('textsTitle') }}
+              <input type="text" required maxlength="150" [value]="titulo()" (input)="titulo.set($any($event.target).value)">
+            </label>
+            <label class="texts-field">ISBN
+              <input type="text" maxlength="20" [value]="isbn()" (input)="isbn.set($any($event.target).value)">
+            </label>
+            <label class="texts-field">{{ language.text('textsEdition') }}
+              <input type="number" min="0" step="1" [value]="edicion()" (input)="edicion.set($any($event.target).value)">
+            </label>
+            <label class="texts-field">{{ language.text('textsPublicationDate') }}
+              <input type="date" [value]="fechaPub()" (input)="fechaPub.set($any($event.target).value)">
+            </label>
+            <label class="texts-field">{{ language.text('textsArea') }}
+              <select required [value]="areaId()" (change)="areaId.set($any($event.target).value)">
+                <option value="">{{ language.text('textsChooseArea') }}</option>
+                @for (area of areas(); track area.coda) { <option [value]="area.coda">{{ area.nombre }}</option> }
+              </select>
+            </label>
+            <label class="texts-field">{{ language.text('textsEditorial') }}
+              <select required [value]="editorialId()" (change)="editorialId.set($any($event.target).value)">
+                <option value="">{{ language.text('textsChooseEditorial') }}</option>
+                @for (editorial of editoriales(); track editorial.code) { <option [value]="editorial.code">{{ editorial.nombre }}</option> }
+              </select>
+            </label>
+            <label class="texts-field texts-field-wide">{{ language.text('textsSummary') }}
+              <textarea rows="3" maxlength="1000" [value]="resumen()" (input)="resumen.set($any($event.target).value)"></textarea>
+            </label>
+          </div>
+
+          <fieldset class="texts-choice-group">
+            <legend>{{ language.text('textsAuthors') }}</legend>
+            @if (!autores().length) { <p>{{ language.text('textsNoActiveOptions') }}</p> }
+            <div class="texts-choice-grid">
+              @for (autor of autores(); track autor.coda) {
+                <label><input type="checkbox" [checked]="selectedAuthors().includes(autor.coda)" (change)="toggleAuthor(autor.coda, $any($event.target).checked)">
+                  {{ authorDisplayName(autor) }}</label>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="texts-choice-group">
+            <legend>{{ language.text('textsTypes') }}</legend>
+            @if (!tipos().length) { <p>{{ language.text('textsNoActiveOptions') }}</p> }
+            <div class="texts-type-options">
+              @for (tipo of tipos(); track tipo.codtipo) {
+                <div class="texts-type-option">
+                  <label><input type="checkbox" [checked]="selectedTypes().includes(tipo.codtipo)" (change)="toggleType(tipo.codtipo, $any($event.target).checked)">
+                    {{ tipo.nombre }} @if (tipo.sw === 1) { <small>{{ language.text('textsDigitalRequired') }}</small> }</label>
+                  @if (tipo.sw === 1 && selectedTypes().includes(tipo.codtipo)) {
+                    <label class="texts-file-field">{{ language.text('textsDigitalFile') }}
+                      <input type="file" (change)="setDocument($event, tipo.codtipo)">
+                      @if (selectedFiles()[tipo.codtipo]; as file) { <small>{{ file.name }}</small> }
+                      @else if (editingText()?.tipos; as currentTypes) {
+                        @for (currentType of currentTypes; track currentType.codtipo) {
+                          @if (currentType.codtipo === tipo.codtipo && currentType.docum) { <small>{{ language.text('textsCurrentFile') }}: {{ currentType.docum }}</small> }
+                        }
+                      }
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+          </fieldset>
+
+          @if (formError()) { <p class="texts-message texts-error" role="alert">{{ formError() }}</p> }
+          <footer class="texts-form-actions">
+            <button class="texts-cancel" type="button" (click)="closeForm()" [disabled]="saving()">{{ language.text('authorsCancel') }}</button>
+            <button class="texts-button texts-primary" type="submit" [disabled]="saving() || optionsLoading()">{{ language.text(saving() ? 'textsSaving' : 'textsSave') }}</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+</section>

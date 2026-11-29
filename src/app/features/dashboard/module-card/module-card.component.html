@@ -1,0 +1,9 @@
+<article class="module-card">
+  <div class="module-top"><span class="module-icon blue"><i class="bi bi-grid"></i></span></div>
+  <h3>{{ group().nombre }}</h3>
+  <ul>
+    @for (process of group().procesos; track process.codp) {
+      <li><span>{{ process.nombre }}</span></li>
+    }
+  </ul>
+</article>

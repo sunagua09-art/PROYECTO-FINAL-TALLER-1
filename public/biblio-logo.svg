@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">Logo de biblioteca</title>
+  <desc id="desc">Libro abierto blanco y naranja dentro de un círculo naranja con borde blanco</desc>
+  <circle cx="80" cy="80" r="75" fill="#fff"/>
+  <circle cx="80" cy="80" r="66" fill="#f28c00"/>
+  <circle cx="80" cy="80" r="57" fill="#ff9f08"/>
+  <ellipse cx="82" cy="119" rx="39" ry="7" fill="#74390c" opacity=".3"/>
+  <path d="M31 43c15-5 33-2 49 8 16-10 34-13 49-8v66c-17-5-34-2-49 9-15-11-32-14-49-9z" fill="#69350f"/>
+  <path d="M38 49c13-3 26 0 38 8v51c-12-7-25-10-38-7z" fill="#fffdf8"/>
+  <path d="M83 57c12-8 25-11 38-8v52c-13-3-26 0-38 7z" fill="#fff8e9"/>
+  <path d="M105 51c6-2 11-2 16-2v52c-5-1-10-1-16 0z" fill="#eaa142"/>
+  <path d="M79 57v60" fill="none" stroke="#4e2b13" stroke-linecap="round" stroke-width="5"/>
+  <path d="M39 111c14-2 26 1 38 8 2 1 4 1 6 0 12-7 24-10 38-8" fill="none" stroke="#4e2b13" stroke-linecap="round" stroke-width="5"/>
+</svg>

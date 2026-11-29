@@ -1,0 +1,20 @@
+<section class="authors-form-card" aria-labelledby="authors-title">
+  <header>
+    <span class="authors-kicker">{{ language.text('authorsManagement') }}</span>
+    <h1 id="authors-title">{{ language.text('authorsManagement') }}</h1>
+    <p>{{ language.text('authorDescription') }}</p>
+  </header>
+  <form (submit)="validate($event)">
+    <label for="author-name">{{ language.text('authorField') }}</label>
+    <input id="author-name" type="text" [value]="name()" (input)="name.set($any($event.target).value)"
+      [placeholder]="language.text('authorPlaceholder')" maxlength="80"
+      pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" required>
+    <small>{{ language.text('authorLettersOnly') }}</small>
+    @if (error()) { <p class="authors-feedback authors-error" role="alert">{{ error() }}</p> }
+    @if (success()) { <p class="authors-feedback authors-success" role="status">{{ success() }}</p> }
+    <footer>
+      <button class="authors-button authors-secondary" type="button" (click)="cancel()" [disabled]="saving()">{{ language.text('authorCancel') }}</button>
+      <button class="authors-button authors-primary" type="submit" [disabled]="saving()">{{ language.text(saving() ? 'authorSaving' : 'authorValidate') }}</button>
+    </footer>
+  </form>
+</section>

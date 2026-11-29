@@ -1,0 +1,47 @@
+:host{display:block;width:100%;min-width:0}
+.role-management{color:#24303a}
+.role-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 18px}
+.role-heading h1{margin:0 0 6px;font-size:22px}
+.role-heading p{margin:0;color:#66717c;font-size:13px}
+.role-heading-actions{display:flex;gap:8px;flex-wrap:wrap}
+.role-action-button,.role-cancel,.role-row-actions button,.role-pagination button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #08718f;border-radius:5px;background:#fff;color:#08718f;padding:8px 12px;font-size:13px;white-space:nowrap}
+.role-primary{background:#08718f;color:#fff}
+.role-action-button:disabled,.role-pagination button:disabled{cursor:not-allowed;opacity:.55}
+.role-filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:13px;background:#f6f8f9;border:1px solid #e0e5e8}
+.role-filters label{display:grid;gap:5px;min-width:145px;color:#42505b;font-size:12px;font-weight:600}
+.role-filters .role-name-filter{flex:1;min-width:220px}
+.role-filters input,.role-filters select,.role-form-field input{width:100%;height:38px;padding:7px 9px;border:1px solid #b8c2c9;border-radius:4px;background:#fff;color:#24303a;font-size:13px}
+.role-search{height:38px}
+.role-message{margin:12px 0;padding:12px 14px;border:1px solid #d8e2e7;background:#f5f9fb;color:#52616b;font-size:13px}
+.role-error{border-color:#e9c4c4;background:#fff4f4;color:#a43b3b}
+.role-table-wrap{width:100%;overflow:auto;border:1px solid #d6dde1}
+.role-table{width:100%;min-width:560px;border-collapse:collapse;background:#fff;font-size:13px}
+.role-table th{padding:10px 12px;border-bottom:1px solid #cbd4d9;background:#eef1f3;color:#3d4a53;text-align:left;font-size:12px;white-space:nowrap}
+.role-table td{padding:11px 12px;border-bottom:1px solid #e7ebed;vertical-align:middle}
+.role-table tbody tr:last-child td{border-bottom:0}
+.role-table tbody tr:hover{background:#f8fbfc}
+.role-name,.role-code{display:block}
+.role-name{color:#25313a;font-size:13px}
+.role-code{margin-top:3px;color:#75808a;font-size:11px}
+.role-status{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.role-status.is-active{background:#e4f5eb;color:#287747}
+.role-status.is-inactive{background:#fbe9e8;color:#a6413a}
+.role-row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.role-row-actions button{padding:6px 9px;font-size:12px}
+.role-row-actions .role-enable{border-color:#8ebf9f;color:#287747}
+.role-row-actions .role-deactivate{border-color:#dda0a0;color:#a6413a}
+.role-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;color:#66717c;font-size:12px}
+.role-pagination>div{display:flex;gap:7px}
+.role-pagination button{padding:6px 10px;font-size:12px}
+.role-backdrop{position:fixed;inset:0;z-index:1080;display:grid;place-items:center;overflow:auto;padding:20px;background:#17233d88}
+.role-form-dialog{width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border:1px solid #cbd4d9;border-radius:8px;box-shadow:0 20px 70px #0003}
+.role-form-dialog>header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:13px 18px;border-bottom:1px solid #dce1e4;background:#f7f8f9}
+.role-form-dialog h2{margin:0;font-size:19px}
+.role-close{border:0;background:transparent;color:#58656e;font-size:17px}
+.role-form-dialog form{padding:18px}
+.role-form-field{display:grid;gap:5px;color:#42505b;font-size:12px;font-weight:600}
+.role-form-dialog footer{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+.role-cancel{border-color:#aebbc4;color:#52616b}
+@media(max-width:600px){.role-heading{flex-direction:column}.role-heading-actions{align-self:stretch}.role-heading-actions button{flex:1}.role-filters label,.role-filters .role-name-filter{flex:1 1 100%;min-width:0}.role-search{width:100%}.role-pagination{align-items:flex-start;flex-direction:column}.role-pagination>div{align-self:flex-end}}
+
+

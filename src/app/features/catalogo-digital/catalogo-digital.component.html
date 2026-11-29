@@ -1,0 +1,105 @@
+<section class="digital-catalog">
+  @if (selected(); as ejemplar) {
+    <header class="digital-catalog-heading viewer-heading">
+      <div>
+        <h1>{{ ejemplar.titulo }}</h1>
+        <p>{{ ejemplar.autor }} · {{ ejemplar.editorial }} · {{ ejemplar.fecha || language.text('digitalCatalogNoDate') }} · {{ ejemplar.area }} · {{ ejemplar.tipo }}</p>
+      </div>
+      <button type="button" class="catalog-button" (click)="volverResultados()">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ language.text('digitalCatalogBack') }}
+      </button>
+    </header>
+    @if (viewerUrl(); as url) {
+      <div class="document-viewer">
+        <iframe [src]="url" [title]="language.text('digitalCatalogDocumentTitle')"></iframe>
+      </div>
+      <p class="viewer-fallback">
+        {{ language.text('digitalCatalogViewerFallback') }}
+        <a [href]="'http://localhost:8080' + ejemplar.url" target="_blank" rel="noopener noreferrer">{{ language.text('digitalCatalogOpenNewTab') }}</a>
+      </p>
+    } @else {
+      <p class="catalog-message error" role="alert">{{ language.text('digitalCatalogInvalidDocument') }}</p>
+    }
+  } @else {
+    <header class="digital-catalog-heading">
+      <div>
+        <h1>{{ language.text('digitalCatalogTitle') }}</h1>
+        <p>{{ language.text('digitalCatalogDescription') }}</p>
+      </div>
+    </header>
+
+    <form class="catalog-search" (submit)="submitSearch($event)">
+      <label>
+        <span>{{ language.text('digitalCatalogTitleFilter') }}</span>
+        <input type="search" [value]="tituloInput()" (input)="tituloInput.set($any($event.target).value)"
+          [placeholder]="language.text('digitalCatalogTitlePlaceholder')">
+      </label>
+      <label>
+        <span>{{ language.text('digitalCatalogAuthorFilter') }}</span>
+        <input type="search" [value]="autorInput()" (input)="autorInput.set($any($event.target).value)"
+          [placeholder]="language.text('digitalCatalogAuthorPlaceholder')">
+      </label>
+      <label>
+        <span>{{ language.text('digitalCatalogAreaFilter') }}</span>
+        <select [value]="codaInput() ?? ''" (change)="selectOption('coda', $event)">
+          <option value="">{{ language.text('digitalCatalogAnyArea') }}</option>
+          @for (area of opciones().areas; track area.id) { <option [value]="area.id">{{ area.nombre }}</option> }
+        </select>
+      </label>
+      <label>
+        <span>{{ language.text('digitalCatalogPublisherFilter') }}</span>
+        <select [value]="codeInput() ?? ''" (change)="selectOption('code', $event)">
+          <option value="">{{ language.text('digitalCatalogAnyPublisher') }}</option>
+          @for (editorial of opciones().editoriales; track editorial.id) { <option [value]="editorial.id">{{ editorial.nombre }}</option> }
+        </select>
+      </label>
+      <label>
+        <span>{{ language.text('digitalCatalogTypeFilter') }}</span>
+        <select [value]="codtipoInput() ?? ''" (change)="selectOption('codtipo', $event)">
+          <option value="">{{ language.text('digitalCatalogAnyType') }}</option>
+          @for (tipo of opciones().tipos; track tipo.id) { <option [value]="tipo.id">{{ tipo.nombre }}</option> }
+        </select>
+      </label>
+      <button type="submit" class="catalog-button catalog-primary" [disabled]="loading()">
+        <i class="bi bi-search" aria-hidden="true"></i> {{ language.text('search') }}
+      </button>
+    </form>
+
+    @if (opcionesError()) { <p class="catalog-message error" role="alert">{{ opcionesError() }}</p> }
+    @if (loading()) {
+      <p class="catalog-message" role="status">{{ language.text('digitalCatalogLoading') }}</p>
+    } @else if (error()) {
+      <p class="catalog-message error" role="alert">{{ error() }}</p>
+    } @else if (resultados(); as data) {
+      <section class="catalog-results" aria-labelledby="digital-results-title">
+        <header class="catalog-results-heading">
+          <h2 id="digital-results-title">{{ language.text('digitalCatalogResults') }}</h2>
+          <p>{{ language.text('digitalCatalogFound') }}: <strong>{{ data.totalElements }}</strong></p>
+        </header>
+        @if (data.content.length === 0) {
+          <p class="catalog-message">{{ language.text('digitalCatalogNoResults') }}</p>
+        } @else {
+          <div class="catalog-result-list">
+            @for (resultado of data.content; track resultado.codt + ':' + resultado.codtipo; let i = $index) {
+              <button type="button" class="catalog-result" (click)="verResultado(resultado)">
+                <span class="result-number">{{ page() * data.size + i + 1 }}</span>
+                <span class="result-copy">
+                  <strong>{{ resultado.titulo }}</strong>
+                  <small>{{ resultado.autor || language.text('digitalCatalogUnknownAuthor') }} · {{ resultado.editorial }} · {{ resultado.fecha || language.text('digitalCatalogNoDate') }} · {{ resultado.area }} · {{ resultado.tipo }}</small>
+                </span>
+                <span class="result-open">{{ language.text('digitalCatalogView') }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+              </button>
+            }
+          </div>
+          <footer class="catalog-pagination">
+            <span>{{ language.text('peoplePage') }} {{ page() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages || 1 }} · {{ data.totalElements }}</span>
+            <div>
+              <button type="button" (click)="changePage(-1)" [disabled]="data.first || loading()">{{ language.text('peoplePrevious') }}</button>
+              <button type="button" (click)="changePage(1)" [disabled]="data.last || loading()">{{ language.text('peopleNext') }}</button>
+            </div>
+          </footer>
+        }
+      </section>
+    }
+  }
+</section>

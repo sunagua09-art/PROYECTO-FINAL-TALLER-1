@@ -1,0 +1,41 @@
+:host{display:block;width:100%;min-width:0}
+.assignment-management{color:#24303a}
+.assignment-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 18px}
+.assignment-heading h1{margin:0 0 6px;font-size:22px}
+.assignment-heading p{margin:0;color:#66717c;font-size:13px}
+.assignment-button,.assignment-pagination button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #08718f;border-radius:5px;background:#fff;color:#08718f;padding:8px 12px;font-size:13px;white-space:nowrap}
+.assignment-primary{background:#08718f;color:#fff}
+.assignment-button:disabled,.assignment-pagination button:disabled{cursor:not-allowed;opacity:.55}
+.assignment-columns{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(360px,1.15fr);gap:16px;align-items:start}
+.assignment-panel{min-width:0;padding:14px;border:1px solid #d6dde1;border-radius:6px;background:#fff}
+.assignment-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 13px}
+.assignment-panel-heading h2{margin:0;color:#26343d;font-size:17px}
+.assignment-panel-heading p{margin:5px 0 0;color:#65727b;font-size:12px}
+.assignment-search,.assignment-tools{margin:0 0 13px;padding:12px;border:1px solid #e0e5e8;background:#f6f8f9}
+.assignment-search label,.assignment-process-filter{display:grid;gap:5px;color:#42505b;font-size:12px;font-weight:600}
+.assignment-search>div,.assignment-process-filter>div{display:flex;gap:8px}
+.assignment-search input,.assignment-process-filter input{width:100%;min-width:0;height:36px;padding:7px 9px;border:1px solid #b8c2c9;border-radius:4px;background:#fff;color:#24303a;font-size:13px}
+.assignment-tools{display:grid;gap:11px}
+.assignment-filter-options{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0;padding:0;border:0}
+.assignment-filter-options legend{margin-bottom:5px;color:#42505b;font-size:12px;font-weight:600}
+.assignment-filter-options label{display:inline-flex;align-items:center;gap:5px;color:#4b5861;font-size:12px}
+.assignment-list{display:grid;max-height:470px;overflow:auto;border:1px solid #d6dde1;background:#fff}
+.assignment-row{display:flex;align-items:center;gap:10px;min-height:54px;padding:9px 10px;border-bottom:1px solid #e7ebed;cursor:pointer}
+.assignment-row:last-child{border-bottom:0}
+.assignment-row:hover{background:#f8fbfc}
+.assignment-row.is-selected{background:#eaf4f6}
+.assignment-row input{flex:0 0 auto;width:16px;height:16px;accent-color:#08718f}
+.assignment-row-copy{display:grid;gap:3px;min-width:0;flex:1}
+.assignment-row-copy strong{overflow:hidden;color:#27343c;font-size:13px;text-overflow:ellipsis}
+.assignment-row-copy small{overflow:hidden;color:#75808a;font-size:11px;text-overflow:ellipsis}
+.assignment-state{flex:0 0 auto;padding:4px 8px;border-radius:20px;background:#e4f5eb;color:#287747;font-size:11px;font-weight:600}
+.assignment-state.is-unassigned{background:#f1f3f4;color:#64717a}
+.assignment-saving{color:#687680;font-size:11px}
+.assignment-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;color:#66717c;font-size:11px}
+.assignment-pagination>div{display:flex;gap:7px}
+.assignment-pagination button{padding:6px 9px;font-size:11px}
+.assignment-message{margin:12px 0;padding:11px 13px;border:1px solid #d8e2e7;background:#f5f9fb;color:#52616b;font-size:13px}
+.assignment-error{border-color:#e9c4c4;background:#fff4f4;color:#a43b3b}
+.assignment-success{border-color:#c7e1ce;background:#f1faf3;color:#287747}
+@media(max-width:900px){.assignment-columns{grid-template-columns:1fr}}
+@media(max-width:600px){.assignment-heading{align-items:stretch;flex-direction:column}.assignment-heading>.assignment-button{align-self:flex-start}.assignment-search>div,.assignment-process-filter>div{align-items:stretch;flex-direction:column}.assignment-search .assignment-button,.assignment-process-filter .assignment-button{width:100%}.assignment-filter-options{align-items:flex-start;flex-direction:column;gap:8px}.assignment-pagination{align-items:flex-start;flex-direction:column}.assignment-pagination>div{align-self:flex-end}}

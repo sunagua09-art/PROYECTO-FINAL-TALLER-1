@@ -1,0 +1,190 @@
+<section class="authors-management">
+  <header class="authors-heading">
+    <div>
+      <h1>{{ language.text('authorManagement') }}</h1>
+      <p>{{ language.text('authorsDescription') }}</p>
+    </div>
+    <div class="authors-heading-actions">
+      <button class="authors-action-button" type="button" (click)="refresh()" [disabled]="loading()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ language.text('peopleRefresh') }}
+      </button>
+      <button class="authors-action-button authors-primary" type="button" (click)="openCreate()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ language.text('authorsAdd') }}
+      </button>
+    </div>
+  </header>
+
+  <form class="authors-filters" (submit)="search($event)">
+    <label class="authors-filter-field">
+      {{ language.text('authorsFilter') }}
+      <input type="search" [value]="filterInput()" (input)="filterInput.set($any($event.target).value)"
+        [placeholder]="language.text('authorsSearchPlaceholder')"
+        [attr.aria-label]="language.text('authorsSearchPlaceholder')">
+    </label>
+    <label>
+      {{ language.text('authorsStatus') }}
+      <select [value]="statusFilter()" (change)="changeStatusFilter($event)">
+        <option value="">{{ language.text('authorsAllStatuses') }}</option>
+        <option value="1">{{ language.text('peopleActiveFilter') }}</option>
+        <option value="0">{{ language.text('peopleInactiveFilter') }}</option>
+      </select>
+    </label>
+    <div class="authors-search-control">
+      <button class="authors-action-button authors-primary authors-search" type="submit" [disabled]="loading()">
+        <i class="bi bi-search" aria-hidden="true"></i> {{ language.text('authorsSearch') }}
+      </button>
+      <small>{{ language.text('authorsSearchHint') }}</small>
+    </div>
+  </form>
+
+  @if (loadError()) { <p class="authors-message authors-error" role="alert">{{ loadError() }}</p> }
+
+  @if (loading()) {
+    <p class="authors-message" role="status">{{ language.text('authorsLoading') }}</p>
+  } @else if (result(); as data) {
+    @if (data.content.length === 0) {
+      <p class="authors-message">{{ language.text('authorsNoResults') }}</p>
+    } @else {
+      <div class="authors-table-wrap">
+        <table class="authors-table">
+          <thead>
+            <tr>
+              <th>{{ language.text('authorsFullName') }}</th>
+              <th>{{ language.text('authorsStatus') }}</th>
+              <th>{{ language.text('authorsActions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (author of data.content; track author.coda) {
+              <tr>
+                <td>
+                  <strong class="authors-name">{{ fullName(author) }}</strong>
+                  <small class="authors-code">{{ language.text('peopleCode') }}: {{ author.coda }}</small>
+                </td>
+                <td>
+                  <span class="authors-status" [class.is-active]="author.estado === 1" [class.is-inactive]="author.estado !== 1">
+                    <i class="bi" [class.bi-hand-thumbs-up-fill]="author.estado === 1" [class.bi-hand-thumbs-down-fill]="author.estado !== 1" aria-hidden="true"></i>
+                    {{ language.text(author.estado === 1 ? 'peopleActive' : 'peopleInactive') }}
+                  </span>
+                </td>
+                <td class="authors-row-actions">
+                  <button class="authors-edit" type="button" (click)="openEdit(author)"
+                    [attr.aria-label]="language.text('authorsEdit') + ' ' + fullName(author)" [title]="language.text('authorsEdit')">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                  </button>
+                  @if (author.estado === 1) {
+                    <button class="authors-deactivate" type="button" (click)="requestStatusChange(author)"
+                      [attr.aria-label]="language.text('authorsDeactivate') + ' ' + fullName(author)" [title]="language.text('authorsDeactivate')">
+                      <i class="bi bi-person-x-fill" aria-hidden="true"></i>
+                    </button>
+                  }
+                  <button class="authors-view" type="button" (click)="openDetails(author)"
+                    [attr.aria-label]="language.text('peopleView') + ' ' + fullName(author)" [title]="language.text('peopleView')">
+                    <i class="bi bi-printer" aria-hidden="true"></i>
+                  </button>
+                  @if (author.estado !== 1) {
+                    <button class="authors-enable" type="button" (click)="requestStatusChange(author)"
+                      [attr.aria-label]="language.text('authorsReactivate') + ' ' + fullName(author)" [title]="language.text('authorsReactivate')">
+                      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="authors-pagination">
+        <span>{{ language.text('peoplePage') }} {{ page() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages }} · {{ data.totalElements }}</span>
+        <div>
+          <button type="button" (click)="previousPage()" [disabled]="data.first || loading()">{{ language.text('peoplePrevious') }}</button>
+          <button type="button" (click)="nextPage()" [disabled]="data.last || loading()">{{ language.text('peopleNext') }}</button>
+        </div>
+      </footer>
+    }
+  }
+
+  @if (formOpen()) {
+    <div class="authors-backdrop">
+      <section class="authors-form-dialog" role="dialog" aria-modal="true" [attr.aria-label]="language.text(editingAuthor() ? 'authorsEdit' : 'authorsAdd')">
+        <header>
+          <h2>{{ language.text(editingAuthor() ? 'authorsEdit' : 'authorsAdd') }}</h2>
+          <button type="button" class="authors-close" [attr.aria-label]="language.text('close')" (click)="closeForm()" [disabled]="confirmationBusy()">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </header>
+        <form class="authors-form" (submit)="requestSaveConfirmation($event)">
+          <label class="authors-form-field">
+            {{ language.text('authorsName') }}
+            <input type="text" [value]="formName()" (input)="formName.set($any($event.target).value)"
+              maxlength="60" required autofocus [attr.aria-label]="language.text('authorsName')">
+          </label>
+          <label class="authors-form-field">
+            {{ language.text('authorsPaternalSurname') }}
+            <input type="text" [value]="formPaternalSurname()" (input)="formPaternalSurname.set($any($event.target).value)"
+              maxlength="40" [attr.aria-label]="language.text('authorsPaternalSurname')">
+          </label>
+          <label class="authors-form-field">
+            {{ language.text('authorsMaternalSurname') }}
+            <input type="text" [value]="formMaternalSurname()" (input)="formMaternalSurname.set($any($event.target).value)"
+              maxlength="40" [attr.aria-label]="language.text('authorsMaternalSurname')">
+          </label>
+          <fieldset class="authors-gender-field">
+            <legend>{{ language.text('authorsGender') }}</legend>
+            <label><input type="radio" name="author-gender" [checked]="formGender() === 'M'" (change)="formGender.set('M')"> {{ language.text('genderMale') }}</label>
+            <label><input type="radio" name="author-gender" [checked]="formGender() === 'F'" (change)="formGender.set('F')"> {{ language.text('genderFemale') }}</label>
+          </fieldset>
+          @if (formError()) { <p class="authors-message authors-error" role="alert">{{ formError() }}</p> }
+          <footer>
+            <button class="authors-cancel" type="button" (click)="closeForm()" [disabled]="confirmationBusy()">{{ language.text('authorsCancel') }}</button>
+            <button class="authors-action-button authors-primary" type="submit" [disabled]="confirmationBusy()">{{ language.text('authorsSave') }}</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (detailAuthor(); as author) {
+    <div class="authors-backdrop">
+      <section class="authors-detail-dialog" role="dialog" aria-modal="true" [attr.aria-label]="language.text('authorsDetail')">
+        <header>
+          <h2>{{ language.text('authorsDetail') }}</h2>
+          <button type="button" class="authors-close" [attr.aria-label]="language.text('close')" (click)="closeDetails()">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </header>
+        <h3>{{ fullName(author) }}</h3>
+        <dl class="authors-detail-grid">
+          <div><dt>{{ language.text('peopleCode') }}</dt><dd>{{ author.coda }}</dd></div>
+          <div><dt>{{ language.text('authorsName') }}</dt><dd>{{ author.nombre }}</dd></div>
+          <div><dt>{{ language.text('authorsPaternalSurname') }}</dt><dd>{{ author.ap || language.text('authorsValueMissing') }}</dd></div>
+          <div><dt>{{ language.text('authorsMaternalSurname') }}</dt><dd>{{ author.am || language.text('authorsValueMissing') }}</dd></div>
+          <div><dt>{{ language.text('authorsGender') }}</dt><dd>{{ genderLabel(author.genero) }}</dd></div>
+          <div><dt>{{ language.text('authorsStatus') }}</dt><dd>{{ language.text(author.estado === 1 ? 'peopleActive' : 'peopleInactive') }}</dd></div>
+        </dl>
+        @if (detailError()) { <p class="authors-message authors-error" role="alert">{{ detailError() }}</p> }
+        <footer>
+          <button class="authors-cancel" type="button" (click)="closeDetails()">{{ language.text('authorsCancel') }}</button>
+          <button class="authors-action-button authors-primary" type="button" (click)="printDetails()">
+            <i class="bi bi-printer" aria-hidden="true"></i> {{ language.text('peoplePrint') }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+
+  @if (confirmationOpen()) {
+    <app-confirmation-dialog
+      [title]="language.text('authorsConfirmTitle')"
+      [message]="confirmationMessage()"
+      [detail]="confirmationDetail()"
+      [cancelLabel]="language.text('authorsCancel')"
+      [acceptLabel]="language.text('authorsConfirmAccept')"
+      [busyLabel]="language.text('authorsConfirming')"
+      [busy]="confirmationBusy()"
+      [error]="confirmationError()"
+      (accepted)="confirmPendingAction()"
+      (cancelled)="cancelConfirmation()" />
+  }
+</section>

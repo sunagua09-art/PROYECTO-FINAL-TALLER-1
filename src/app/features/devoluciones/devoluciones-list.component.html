@@ -1,0 +1,36 @@
+<section class="return-page">
+  <header class="return-heading"><div><h1>{{ language.text('returnsManagement') }}</h1><p>{{ language.text('returnsDescription') }}</p></div>
+    <button type="button" class="return-button" (click)="refresh()" [disabled]="loading()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ language.text('peopleRefresh') }}</button></header>
+  <form class="return-filters" (submit)="search($event)">
+    <label>{{ language.text('loansDateFrom') }}<input type="date" [value]="fechaDesde()" (input)="fechaDesde.set($any($event.target).value)"></label>
+    <label>{{ language.text('loansDateTo') }}<input type="date" [value]="fechaHasta()" (input)="fechaHasta.set($any($event.target).value)"></label>
+    <label class="return-student">{{ language.text('loansStudentFilter') }}<input type="search" [value]="estudiante()" (input)="estudiante.set($any($event.target).value)" [placeholder]="language.text('loansStudentPlaceholder')"></label>
+    <label>{{ language.text('loansStatus') }}<select [value]="estado()" (change)="changeStatus($event)"><option value="prestados">{{ language.text('returnsBorrowed') }}</option><option value="devueltos">{{ language.text('returnsReturned') }}</option><option value="all">{{ language.text('loansAll') }}</option></select></label>
+    <label>{{ language.text('returnsInventory') }}<input type="number" min="1" [value]="codinv()" (input)="codinv.set($any($event.target).value)" [placeholder]="language.text('returnsInventoryPlaceholder')"></label>
+    <button type="submit" class="return-button return-primary" [disabled]="loading()"><i class="bi bi-search" aria-hidden="true"></i> {{ language.text('loansSearch') }}</button>
+  </form>
+  @if (loadError()) {<p class="return-message return-error" role="alert">{{ loadError() }}</p>}
+  @if (loading()) {<p class="return-message" role="status">{{ language.text('loansLoading') }}</p>}
+  @else if (result(); as data) {
+    @if (data.content.length === 0) {<p class="return-message">{{ language.text('returnsNoLoans') }}</p>}
+    @else {
+      <div class="return-table-wrap"><table class="return-table"><thead><tr><th>{{ language.text('loansCode') }}</th><th>{{ language.text('loansDate') }}</th><th>{{ language.text('loansStudent') }}</th><th>{{ language.text('loansCopies') }}</th><th>{{ language.text('loansPending') }}</th><th>{{ language.text('loansReturned') }}</th><th>{{ language.text('loansActions') }}</th></tr></thead>
+        <tbody>@for (loan of data.content; track loan.codp) {<tr><td>#{{ loan.codp }}</td><td>{{ loan.fecha }}</td><td>{{ loan.estudiante }}</td><td>{{ loan.totalEjemplares }}</td><td>{{ loan.prestados }}</td><td>{{ loan.devueltos }}</td><td><button type="button" class="return-icon-button" (click)="openLoan(loan)">{{ language.text('loansDetails') }}</button></td></tr>}</tbody>
+      </table></div>
+      <footer class="return-pagination"><span>{{ language.text('peoplePage') }} {{ page() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages }} · {{ data.totalElements }}</span><div><button type="button" (click)="previousPage()" [disabled]="data.first">{{ language.text('peoplePrevious') }}</button><button type="button" (click)="nextPage()" [disabled]="data.last">{{ language.text('peopleNext') }}</button></div></footer>
+    }
+  }
+  @if (detailLoading()) {<p class="return-message" role="status">{{ language.text('peopleLoadingDetail') }}</p>}
+  @if (detail(); as info) {
+    <section class="return-detail"><header><div><h2>{{ language.text('loansDetails') }} #{{ info.prestamo.codp }}</h2><p>{{ info.prestamo.estudiante }} · {{ info.prestamo.fecha }}</p></div><button type="button" class="return-button" (click)="closeDetail()">{{ language.text('close') }}</button></header>
+      <p>{{ language.text('returnsSelectLoan') }}</p>
+      @if (detailError()) {<p class="return-message return-error" role="alert">{{ detailError() }}</p>}
+      @if (saveError()) {<p class="return-message return-error" role="alert">{{ saveError() }}</p>}
+      <div class="return-table-wrap"><table class="return-table"><thead><tr><th>{{ language.text('loansCode') }}</th><th>{{ language.text('loansStudent') }}</th><th>{{ language.text('loansStatus') }}</th><th>{{ language.text('returnsRegister') }}</th></tr></thead><tbody>
+        @for (copy of info.ejemplares; track copy.codinv) {<tr><td>{{ copy.codinv }}</td><td>{{ copy.titulo }}</td><td>{{ language.text(copy.estado === 1 ? 'returnsBorrowed' : 'returnsReturned') }}</td><td><input type="checkbox" [disabled]="copy.estado !== 1" [checked]="selectedCopies().includes(copy.codinv)" (change)="toggleCopy(copy.codinv, $event)" [attr.aria-label]="language.text('returnsRegister') + ' ' + copy.titulo"></td></tr>}
+      </tbody></table></div>
+      <footer class="return-detail-actions"><button type="button" class="return-button return-primary" (click)="requestSave()" [disabled]="selectedCopies().length === 0">{{ language.text('returnsRegister') }}</button></footer>
+    </section>
+  }
+  @if (confirmationOpen()) {<app-confirmation-dialog [title]="language.text('returnsConfirmTitle')" [message]="language.text('returnsConfirmMessage')" [cancelLabel]="language.text('loansCancel')" [acceptLabel]="language.text('loansConfirmAccept')" [busyLabel]="language.text('loansConfirming')" [busy]="confirmationBusy()" [error]="confirmationError()" (accepted)="confirmReturn()" (cancelled)="cancelConfirmation()" />}
+</section>

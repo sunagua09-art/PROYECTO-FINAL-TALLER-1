@@ -1,0 +1,38 @@
+<aside class="sidebar legacy-sidebar" [class.open]="open()">
+  <div class="legacy-logo"><img src="biblio-logo.svg" [alt]="language.text('library')"></div>
+  <nav class="main-nav legacy-nav" [attr.aria-label]="language.text('mainMenu')">
+    <span class="legacy-menu-label">{{ language.text('mainMenu') }}</span>
+    @if (!authenticated()) {
+      <p class="sidebar-navigation-state">{{ language.text('signInForMenus') }}</p>
+    } @else if (loading()) {
+      <p class="sidebar-navigation-state" role="status">{{ language.text('loadingNavigation') }}</p>
+    } @else if (error()) {
+      <p class="sidebar-navigation-state" role="alert">{{ error() }}</p>
+    } @else if (menus().length === 0) {
+      <p class="sidebar-navigation-state">{{ language.text('noMenusForRole') }}</p>
+    } @else {
+      <div class="sidebar-menu-groups">
+        @for (menu of menus(); track menu.codm) {
+          <section class="sidebar-menu-section" [attr.aria-label]="menuLabel(menu.nombre)">
+            <h2>{{ menuLabel(menu.nombre) }}</h2>
+            @if (menu.procesos.length === 0) {
+              <p class="sidebar-navigation-state">{{ language.text('noProcessesForMenu') }}</p>
+            } @else {
+              @for (process of menu.procesos; track process.codp) {
+                <button
+                  class="legacy-submenu"
+                  type="button"
+                  [class.active]="selectedProcessId() === process.codp"
+                  (click)="processSelected.emit(process); closeMenu.emit()">
+                  <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                  <span>{{ processLabel(process) }}</span>
+                </button>
+              }
+            }
+          </section>
+        }
+      </div>
+    }
+  </nav>
+  <button class="close-sidebar" type="button" [attr.aria-label]="language.text('close')" (click)="closeMenu.emit()"><i class="bi bi-x-lg"></i></button>
+</aside>

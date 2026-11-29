@@ -1,0 +1,109 @@
+<section class="role-menu-management">
+  <header class="role-menu-heading">
+    <div>
+      <h1>{{ language.text('roleMenuAssignment') }}</h1>
+      <p>{{ language.text('roleMenuAssignmentDescription') }}</p>
+    </div>
+  </header>
+
+  <div class="role-menu-columns">
+    <section class="role-menu-panel" aria-labelledby="role-menu-roles-title">
+      <header><h2 id="role-menu-roles-title">{{ language.text('roleMenuRoles') }}</h2></header>
+      <form class="role-menu-tools" (submit)="searchRoles($event)">
+        <label for="role-menu-role-filter">{{ language.text('roleMenuRoleFilter') }}</label>
+        <div class="role-menu-search-row">
+          <input id="role-menu-role-filter" type="search" [value]="roleFilterInput()"
+            (input)="roleFilterInput.set($any($event.target).value)"
+            [placeholder]="language.text('roleMenuRoleSearchPlaceholder')">
+          <button class="role-menu-button primary" type="submit" [disabled]="rolesLoading()">
+            {{ language.text('search') }}
+          </button>
+        </div>
+      </form>
+
+      @if (rolesLoading()) {
+        <p class="role-menu-message" role="status">{{ language.text('roleMenuLoadingRoles') }}</p>
+      } @else if (rolesError()) {
+        <p class="role-menu-message error" role="alert">{{ rolesError() }}</p>
+      } @else if (roles(); as data) {
+        @if (data.content.length === 0) {
+          <p class="role-menu-message">{{ language.text('roleMenuNoRoles') }}</p>
+        } @else {
+          <div class="role-menu-list" [attr.aria-label]="language.text('roleMenuRoles')">
+            @for (role of data.content; track role.codr) {
+              <label class="role-menu-row" [class.selected]="selectedRole()?.codr === role.codr">
+                <input type="radio" name="role-menu-role" [checked]="selectedRole()?.codr === role.codr"
+                  [attr.aria-label]="role.nombre" (change)="selectRole(role)">
+                <span><strong>{{ role.nombre }}</strong><small>{{ language.text('peopleCode') }}: {{ role.codr }}</small></span>
+              </label>
+            }
+          </div>
+          <footer class="role-menu-pagination">
+            <span>{{ language.text('peoplePage') }} {{ rolePage() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages || 1 }} · {{ data.totalElements }}</span>
+            <div>
+              <button type="button" (click)="changeRolePage(-1)" [disabled]="data.first || rolesLoading()">{{ language.text('peoplePrevious') }}</button>
+              <button type="button" (click)="changeRolePage(1)" [disabled]="data.last || rolesLoading()">{{ language.text('peopleNext') }}</button>
+            </div>
+          </footer>
+        }
+      }
+    </section>
+
+    <section class="role-menu-panel" aria-labelledby="role-menu-menus-title">
+      <header>
+        <h2 id="role-menu-menus-title">{{ language.text('roleMenuMenus') }}</h2>
+        @if (selectedRole(); as role) { <p>{{ language.text('roleMenuSelectedRole') }}: <strong>{{ role.nombre }}</strong></p> }
+      </header>
+      <form class="role-menu-tools" (submit)="searchMenus($event)">
+        <label for="role-menu-menu-filter">{{ language.text('roleMenuMenuFilter') }}</label>
+        <div class="role-menu-search-row">
+          <input id="role-menu-menu-filter" type="search" [value]="menuFilterInput()"
+            (input)="menuFilterInput.set($any($event.target).value)"
+            [placeholder]="language.text('roleMenuMenuSearchPlaceholder')" [disabled]="!selectedRole()">
+          <button class="role-menu-button primary" type="submit" [disabled]="!selectedRole() || menusLoading()">
+            {{ language.text('search') }}
+          </button>
+        </div>
+        <fieldset class="role-menu-filter-options" [disabled]="!selectedRole() || menusLoading()">
+          <legend>{{ language.text('roleMenuAssignmentFilter') }}</legend>
+          <label><input type="radio" name="role-menu-assignment-filter" value="todos" [checked]="assignmentFilter() === 'todos'" (change)="changeAssignmentFilter($event)"> {{ language.text('roleMenuAll') }}</label>
+          <label><input type="radio" name="role-menu-assignment-filter" value="asignados" [checked]="assignmentFilter() === 'asignados'" (change)="changeAssignmentFilter($event)"> {{ language.text('roleMenuAssignedOnly') }}</label>
+          <label><input type="radio" name="role-menu-assignment-filter" value="no-asignados" [checked]="assignmentFilter() === 'no-asignados'" (change)="changeAssignmentFilter($event)"> {{ language.text('roleMenuUnassignedOnly') }}</label>
+        </fieldset>
+      </form>
+
+      @if (actionError()) { <p class="role-menu-message error" role="alert">{{ actionError() }}</p> }
+      @if (savedMessage()) { <p class="role-menu-message success" role="status">{{ savedMessage() }}</p> }
+      @if (!selectedRole()) {
+        <p class="role-menu-message">{{ language.text('roleMenuSelectRole') }}</p>
+      } @else if (menusLoading()) {
+        <p class="role-menu-message" role="status">{{ language.text('roleMenuLoadingMenus') }}</p>
+      } @else if (menusError()) {
+        <p class="role-menu-message error" role="alert">{{ menusError() }}</p>
+      } @else if (menus(); as data) {
+        @if (data.content.length === 0) {
+          <p class="role-menu-message">{{ language.text('roleMenuNoMenus') }}</p>
+        } @else {
+          <div class="role-menu-list menu-list" [attr.aria-label]="language.text('roleMenuMenus')">
+            @for (menu of data.content; track menu.codm) {
+              <label class="role-menu-row" [class.assigned]="menu.asignado">
+                <input type="checkbox" [checked]="menu.asignado" [disabled]="isSaving(selectedRole()!.codr, menu.codm)"
+                  [attr.aria-label]="menu.nombre" (change)="toggleMenu(menu, $any($event.target).checked)">
+                <span><strong>{{ menu.nombre }}</strong><small>{{ language.text('peopleCode') }}: {{ menu.codm }}</small></span>
+                <span class="role-menu-state" [class.unassigned]="!menu.asignado">{{ language.text(menu.asignado ? 'roleMenuAssigned' : 'roleMenuNotAssigned') }}</span>
+                @if (isSaving(selectedRole()!.codr, menu.codm)) { <small>{{ language.text('roleMenuSaving') }}</small> }
+              </label>
+            }
+          </div>
+          <footer class="role-menu-pagination">
+            <span>{{ language.text('peoplePage') }} {{ menuPage() + 1 }} {{ language.text('peopleOf') }} {{ data.totalPages || 1 }} · {{ data.totalElements }}</span>
+            <div>
+              <button type="button" (click)="changeMenuPage(-1)" [disabled]="data.first || menusLoading()">{{ language.text('peoplePrevious') }}</button>
+              <button type="button" (click)="changeMenuPage(1)" [disabled]="data.last || menusLoading()">{{ language.text('peopleNext') }}</button>
+            </div>
+          </footer>
+        }
+      }
+    </section>
+  </div>
+</section>
